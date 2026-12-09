@@ -302,3 +302,19 @@ input[type=radio],input[type=checkbox] { accent-color:var(--primary); }
   .book-time-row .input-suffix { top:13px; font-size:9px; }
   .book-time-row { gap:6px; }
 }
+
+
+/* Correct the template icon clearance and keep paired fields aligned on mobile. */
+.template-select { position:relative; }
+.template-select>select { padding-left:56px!important; text-indent:0!important; }
+.template-select>svg { left:12px!important; width:16px!important; height:16px!important; }
+.sick-template-type { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+.sick-template-type>.field { min-width:0; }
+.appointment-date-time { grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; column-gap:10px!important; row-gap:0!important; align-items:start; }
+.appointment-date-time>.field { min-width:0; margin-bottom:0; }
+@media(max-width:720px) {
+  .template-select>select { padding-left:53px!important; }
+  .sick-template-type { gap:8px; }
+  .appointment-date-time { grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; column-gap:8px!important; row-gap:0!important; }
+  .appointment-date-time>.field { margin-bottom:0; }
+}
