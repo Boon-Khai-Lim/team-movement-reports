@@ -271,3 +271,18 @@ input[type=radio],input[type=checkbox] { accent-color:var(--primary); }
 @media(max-width:720px) {
   .field textarea { min-height:84px; padding:9px; font-size:10px; }
 }
+
+
+/* Mobile layout refinements requested for report forms. */
+.template-select>select { padding-left:39px!important; }
+.sick-personnel-picker + .field { margin-top:13px; }
+@media(max-width:720px) {
+  .template-select>select { padding-left:36px!important; }
+  .location-row { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .location-row .swap-button { grid-column:1; justify-self:center; width:100%; max-width:100%; height:33px; }
+  .appointment-date-time { grid-template-columns:minmax(0,1fr); row-gap:13px; }
+  .book-time-row .input-icon>input.book-time-input { height:48px; font-size:16px; padding-left:36px!important; }
+  .book-time-row .input-icon>svg { top:17px; width:16px; height:16px; }
+  .book-time-row .input-suffix { top:18px; font-size:10px; }
+  .book-time-row { gap:8px; }
+}
