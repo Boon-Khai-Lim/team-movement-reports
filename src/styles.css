@@ -318,3 +318,9 @@ input[type=radio],input[type=checkbox] { accent-color:var(--primary); }
   .appointment-date-time { grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; column-gap:8px!important; row-gap:0!important; }
   .appointment-date-time>.field { margin-bottom:0; }
 }
+
+
+/* Tighten the Movement Report form/preview alignment on laptop screens. */
+@media(min-width:901px) and (max-width:1366px) {
+  .movement-report-grid { grid-template-columns:minmax(0,1.12fr) minmax(0,.96fr); gap:18px; }
+}
