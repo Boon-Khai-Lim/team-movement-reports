@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowRight, ArrowRightLeft, Clock3, Copy, FileText, Info, MapPin, Search, Shield, Sun, Users, CheckCheck } from 'lucide-react'
+import { ArrowRight, ArrowRightLeft, Clock3, Copy, FileText, Info, MapPin, Search, Shield, Users, CheckCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { getPersonnel } from '@/lib/personnel'
 
@@ -120,7 +120,7 @@ export default function Home() {
           <div className="form-section">
             <div className="section-label"><span>01</span>Report details</div>
             <div className="two-col sick-template-type">
-              <Field label="Report template"><div className="input-icon template-select"><Sun size={16}/><select value={sickTemplate} onChange={e => { setSickTemplate(e.target.value); setSickGreeting(`Good ${e.target.value} Trainers,`) }}>{['Morning','Afternoon','Evening'].map(t => <option key={t} value={t}>{t} Report</option>)}</select></div></Field>
+              <Field label="Report template"><div className="template-select"><select value={sickTemplate} onChange={e => { setSickTemplate(e.target.value); setSickGreeting(`Good ${e.target.value} Trainers,`) }}>{['Morning','Afternoon','Evening'].map(t => <option key={t} value={t}>{t} Report</option>)}</select></div></Field>
               <Field label="RSI / RSO"><select value={sickType} onChange={e => setSickType(e.target.value as 'RSI' | 'RSO')}><option value="RSI">RSI — Report Sick Inside</option><option value="RSO">RSO — Report Sick Outside</option></select></Field>
             </div>
           </div>
@@ -151,7 +151,8 @@ export default function Home() {
             <div className="section-label"><span>01</span>Appointment details</div>
             <Field label="Report template"><div className="input-icon template-select"><Sun size={16}/><select value={appointmentTemplate} onChange={e => { setAppointmentTemplate(e.target.value); setAppointmentGreeting("Good " + e.target.value + " Trainers,") }}>{['Morning','Afternoon','Evening'].map(t => <option key={t} value={t}>{t} Report</option>)}</select></div></Field>
             <Field label="Greeting"><input value={appointmentGreeting} maxLength={200} onChange={e => setAppointmentGreeting(e.target.value)}/></Field>
-            <div className="two-col appointment-date-time"><Field label="Appointment date"><input type="date" value={appointmentDate} onChange={e => { const value=e.target.value; setAppointmentDate(value); const now=new Date(); const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`; if(value && value < today) toast.error("Appointment date has already passed. Please choose today or a future date.") }}/></Field><Field label="Appointment time"><div className="input-icon"><Clock3 size={16}/><input inputMode="numeric" maxLength={4} placeholder="e.g. 1430" value={appointmentTime} onChange={e => setAppointmentTime(e.target.value.replace(/\D/g,''))}/><span className="input-suffix">HRS</span></div></Field></div>
+            <Field label="Appointment date"><input type="date" value={appointmentDate} onChange={e => { const value=e.target.value; setAppointmentDate(value); const now=new Date(); const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`; if(value && value < today) toast.error("Appointment date has already passed. Please choose today or a future date.") }}/></Field>
+            <Field label="Appointment time"><div className="input-icon"><Clock3 size={16}/><input inputMode="numeric" maxLength={4} placeholder="e.g. 1430" value={appointmentTime} onChange={e => setAppointmentTime(e.target.value.replace(/\D/g,''))}/><span className="input-suffix">HRS</span></div></Field>
             <Field label="Location of Appointment"><input value={appointmentLocation} onChange={e => setAppointmentLocation(e.target.value)} placeholder="Enter location of appointment"/></Field>
             <Field label="NRIC No. (T1234567A)"><input value={appointmentReference} onChange={e => setAppointmentReference(e.target.value)} placeholder="Enter NRIC number"/></Field>
           </div>
