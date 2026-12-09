@@ -324,3 +324,7 @@ input[type=radio],input[type=checkbox] { accent-color:var(--primary); }
 @media(min-width:901px) and (max-width:1366px) {
   .movement-report-grid { grid-template-columns:minmax(0,1.12fr) minmax(0,.96fr); gap:18px; }
 }
+
+
+/* Remove the reserved icon indent from template dropdowns now that the sun icon is gone. */
+.template-select>select { padding-left:12px!important; }
