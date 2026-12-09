@@ -106,7 +106,7 @@ export default function Home() {
   const movementFrom = origin.trim().toUpperCase() || '[ORIGIN]'
   const movementTo = destination.trim().toUpperCase() || '[DESTINATION]'
   const movementNames = exceptPlatoon !== null ? selectedExceptions.map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n') : mode === 'entire' || mode === 'platoon1' || mode === 'platoon2' ? people.filter(p => mode === 'entire' || p.platoon === (mode === 'platoon1' ? 1 : 2)).map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n') : selectedPeople.map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n')
-  const movementSubject = mode === 'single' && selectedPeople[0] ? `${selectedPeople[0].unit} ${selectedPeople[0].rank} ${selectedPeople[0].name}` : mode === 'entire' ? unitDesignation : mode === 'platoon1' ? 'PLATOON 1' : mode === 'platoon2' ? 'PLATOON 2' : mode === 'platoon1Except' ? 'PLATOON 1 less the following cadets' : mode === 'platoon2Except' ? 'PLATOON 2 less the following cadets' : mode === 'exclusion' ? `${unitDesignation} and the following cadets` : 'The following cadets'
+  const movementSubject = mode === 'single' && selectedPeople[0] ? `${selectedPeople[0].unit} ${selectedPeople[0].rank} ${selectedPeople[0].name}` : mode === 'entire' ? unitDesignation : mode === 'platoon1' ? 'PLATOON 1' : mode === 'platoon2' ? 'PLATOON 2' : mode === 'platoon1Except' ? 'PLATOON 1 less the following cadets' : mode === 'platoon2Except' ? 'PLATOON 2 less the following cadets' : mode === 'exclusion' ? (unitDesignation === '86th FAOCC less the MTR cadets' ? '86th FAOCC less the MTR cadets and the following cadets' : `${unitDesignation} less the following cadets`) : 'The following cadets'
   const movementVerb = mode === 'inclusion' || mode === 'platoon1Except' || mode === 'platoon2Except' ? 'have' : 'has'
   const movementPreview = `${greeting.trim() || '[GREETING]'}\n\n${movementSubject} ${movementVerb} left ${movementFrom} and reached ${movementTo} as at ${time || '[TIME]'}HRS.${needsSelection && mode !== 'single' && movementNames ? `\n\n${movementNames}` : ''}\n\nThank you Trainers.`
   return <div className="app-shell">
@@ -119,8 +119,10 @@ export default function Home() {
           <div className="panel-heading"><span className="section-icon"><FileText size={19}/></span><div><h2>Report Sick</h2><p>Prepare an RSI or RSO request for trainers.</p></div><span className="step-indicator">01 / 02</span></div>
           <div className="form-section">
             <div className="section-label"><span>01</span>Report details</div>
-            <Field label="Report template"><div className="input-icon template-select"><Sun size={16}/><select value={sickTemplate} onChange={e => { setSickTemplate(e.target.value); setSickGreeting(`Good ${e.target.value} Trainers,`) }}>{['Morning','Afternoon','Evening'].map(t => <option key={t} value={t}>{t} Report</option>)}</select></div></Field>
-            <Field label="RSI / RSO"><select value={sickType} onChange={e => setSickType(e.target.value as 'RSI' | 'RSO')}><option value="RSI">RSI — Report Sick Inside</option><option value="RSO">RSO — Report Sick Outside</option></select></Field>
+            <div className="two-col sick-template-type">
+              <Field label="Report template"><div className="input-icon template-select"><Sun size={16}/><select value={sickTemplate} onChange={e => { setSickTemplate(e.target.value); setSickGreeting(`Good ${e.target.value} Trainers,`) }}>{['Morning','Afternoon','Evening'].map(t => <option key={t} value={t}>{t} Report</option>)}</select></div></Field>
+              <Field label="RSI / RSO"><select value={sickType} onChange={e => setSickType(e.target.value as 'RSI' | 'RSO')}><option value="RSI">RSI — Report Sick Inside</option><option value="RSO">RSO — Report Sick Outside</option></select></Field>
+            </div>
           </div>
           <div className="form-section">
             <div className="section-label"><span>02</span>Cadet details</div>
