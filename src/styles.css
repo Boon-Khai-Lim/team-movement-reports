@@ -286,3 +286,19 @@ input[type=radio],input[type=checkbox] { accent-color:var(--primary); }
   .book-time-row .input-suffix { top:18px; font-size:10px; }
   .book-time-row { gap:8px; }
 }
+
+
+/* Final mobile alignment and control sizing refinements. */
+.template-select>select { padding-left:46px!important; }
+.template-select>svg { left:11px; width:16px; height:16px; }
+.appointment-date-time { align-items:start; }
+.swap-button>span { display:none; }
+@media(max-width:720px) {
+  .template-select>select { padding-left:44px!important; }
+  .appointment-date-time { align-items:start; row-gap:13px; }
+  .appointment-date-time>.field:nth-child(2) { margin-top:0; }
+  .book-time-row .input-icon>input.book-time-input { height:35px; font-size:10px; padding-left:29px!important; }
+  .book-time-row .input-icon>svg { top:10px; width:14px; height:14px; }
+  .book-time-row .input-suffix { top:13px; font-size:9px; }
+  .book-time-row { gap:6px; }
+}
