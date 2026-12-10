@@ -7,7 +7,7 @@ import { getPersonnel } from '@/lib/personnel'
 type Person = { id: string; unit: string; rank: string; name: string; platoon: number }
 type Mode = 'single' | 'inclusion' | 'exclusion' | 'entire' | 'platoon1' | 'platoon2' | 'platoon1Except' | 'platoon2Except'
 const locations = ['AI BUILDING', 'NON-MUSLIM COOKHOUSE', 'MUSLIM COOKHOUSE', 'KHATIB CAMP MAIN GATE', 'SOC GROUND', 'STADIUM', 'FCC', '24 SA TRAINING SHED']
-const destinations = [...locations, 'ADT', 'GUNHILL TRAINING SHED']
+const destinations = [...locations, 'ADT', 'GUNHILL TRAINING SHED', 'OWG']
 const modes: { value: Mode; title: string; description: string }[] = [
   { value: 'inclusion', title: 'Selected Personnel', description: 'Only the personnel you select are moving' },
   { value: 'exclusion', title: 'Everyone Except', description: 'All personnel, excluding your selection' },
