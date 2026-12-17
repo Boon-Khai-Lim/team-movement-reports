@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowRight, ArrowRightLeft, Clock3, Copy, FileText, Info, MapPin, Search, Shield, Users, CheckCheck } from 'lucide-react'
+import { ArrowRight, ArrowRightLeft, Clock3, Copy, FileText, Info, MapPin, Search, Shield, Users, CheckCheck, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { getPersonnel } from '@/lib/personnel'
 
@@ -202,7 +202,7 @@ export default function Home() {
             </div>
             <div className="field">
               <span>Medication</span>
-              <div className="medication-inputs">{sickUpdateMedications.map((medication, index) => <div className="medication-row" key={index}><input aria-label={`Medication ${index+1}`} value={medication} onChange={e => setSickUpdateMedications(items => items.map((item, i) => i === index ? e.target.value : item))} placeholder={`Medication ${index+1}`}/>{sickUpdateMedications.length > 1 && <button type="button" className="btn subtle" aria-label={`Remove medication ${index+1}`} onClick={() => setSickUpdateMedications(items => items.filter((_, i) => i !== index))}>Remove</button>}</div>)}</div>
+              <div className="medication-inputs">{sickUpdateMedications.map((medication, index) => <div className="medication-row" key={index}>{sickUpdateMedications.length > 1 && <button type="button" className="remove-medication" aria-label={`Remove medication ${index+1}`} title="Remove medication" onClick={() => setSickUpdateMedications(items => items.filter((_, i) => i !== index))}><X size={13}/></button>}<input aria-label={`Medication ${index+1}`} value={medication} onChange={e => setSickUpdateMedications(items => items.map((item, i) => i === index ? e.target.value : item))} placeholder={`Medication ${index+1}`}/></div>)}</div>
               <button type="button" className="btn subtle add-medication" onClick={() => setSickUpdateMedications(items => [...items, ''])}>+ Add medication</button>
             </div>
           </div>
