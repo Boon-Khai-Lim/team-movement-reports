@@ -103,12 +103,12 @@ export default function Home() {
   const sickName = sickPerson ? `${sickPerson.unit} ${sickPerson.rank} ${sickPerson.name}` : '[SELECT CADET]'
   const sickUpdatePerson = people.find(p => p.id === sickUpdateSelected)
   const sickUpdateName = sickUpdatePerson ? `${sickUpdatePerson.unit} ${sickUpdatePerson.rank} ${sickUpdatePerson.name}` : '[SELECT CADET]'
-  const sickUpdateMedicationLines = sickUpdateMedications.map(m => m.trim()).filter(Boolean).map((m, i) => `${i+1}. ${m}`).join('\\n')
+  const sickUpdateMedicationLines = sickUpdateMedications.map(m => m.trim()).filter(Boolean).map((m, i) => `${i+1}. ${m}`).join('\n')
   const formatSickDate = (value: string) => value ? value.slice(8,10)+value.slice(5,7)+value.slice(2,4) : '[DDMMYY]'
   const sickStatusEnd = (() => { if (!sickStatusStart || !sickStatusDays) return ''; const d = new Date(sickStatusStart+'T12:00:00'); d.setDate(d.getDate()+Number(sickStatusDays)-1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` })()
   const sickStructuredStatus = sickStatusDays && sickStatusType ? `${sickStatusDays} ${sickStatusType} ${formatSickDate(sickStatusStart)} - ${formatSickDate(sickStatusEnd)}` : ''
-  const sickStatusLines = [sickUpdateStatus.trim().toUpperCase(), sickStructuredStatus].filter(Boolean).join('\\n')
-  const sickUpdatePreview = `${sickUpdateGreeting.trim() || '[GREETING]'}\\n\\n${sickUpdateName} reported sick on ${formatSickDate(sickUpdateDate)}, ${sickUpdateTime.trim() || '[TIME]'}hrs for ${sickUpdateReason.trim().toUpperCase() || '[REASON / INJURY]'} at ${sickUpdateLocation.trim().toUpperCase() || '[MEDICAL CENTRE]'}.\\n\\nStatus:\\n${sickStatusLines || '[STATUS]'}\\n\\nMedication:\\n${sickUpdateMedicationLines || '1. [MEDICATION]'}\\n\\nThank you Trainers.`
+  const sickStatusLines = [sickUpdateStatus.trim().toUpperCase(), sickStructuredStatus].filter(Boolean).join('\n')
+  const sickUpdatePreview = `${sickUpdateGreeting.trim() || '[GREETING]'}\n\n${sickUpdateName} reported sick on ${formatSickDate(sickUpdateDate)}, ${sickUpdateTime.trim() || '[TIME]'}hrs for ${sickUpdateReason.trim().toUpperCase() || '[REASON / INJURY]'} at ${sickUpdateLocation.trim().toUpperCase() || '[MEDICAL CENTRE]'}.\n\nStatus:\n${sickStatusLines || '[STATUS]'}\n\nMedication:\n${sickUpdateMedicationLines || '1. [MEDICATION]'}\n\nThank you Trainers.`
   const sickPreview = sickType === 'RSO'
     ? `${sickGreeting.trim() || '[GREETING]'}\n\n${sickName} is requesting permission to report sick outside due to ${sickSymptoms.trim().toUpperCase() || '[SYMPTOMS]'}:\n\n1. ${sickName}\n\n2. ${sickNric.trim() || '[NRIC NUMBER]'}\n\n3. ${sickSymptomDetails.trim().toUpperCase() || '[FURTHER ELABORATION OF SYMPTOMS]'}\n\n4. ${sickAllergies.trim().toUpperCase() || '[ALLERGIES TO MEDICATION]'}\n\nThank you Trainers.`
     : `${sickGreeting.trim() || '[GREETING]'}\n\n${sickName} is requesting to report sick due to ${sickSymptoms.trim().toUpperCase() || '[SYMPTOMS]'}\n\nThank you Trainers.`
@@ -183,7 +183,7 @@ export default function Home() {
             </div>
             <div className="two-col sick-update-visit-fields">
               <Field label="Date"><input type="date" value={sickUpdateDate} onChange={e => setSickUpdateDate(e.target.value)}/></Field>
-              <Field label="Time"><div className="time-row"><input inputMode="numeric" maxLength={4} placeholder="e.g. 0940" value={sickUpdateTime} onChange={e => setSickUpdateTime(e.target.value.replace(/\\D/g,'').slice(0,4))}/><button type="button" className="btn subtle" onClick={() => { const n = new Date(); setSickUpdateTime(String(n.getHours()).padStart(2,'0')+String(n.getMinutes()).padStart(2,'0')) }}>Use current time</button></div></Field>
+              <Field label="Time"><div className="time-row"><input inputMode="numeric" maxLength={4} placeholder="e.g. 0940" value={sickUpdateTime} onChange={e => setSickUpdateTime(e.target.value.replace(/\D/g,'').slice(0,4))}/><button type="button" className="btn subtle" onClick={() => { const n = new Date(); setSickUpdateTime(String(n.getHours()).padStart(2,'0')+String(n.getMinutes()).padStart(2,'0')) }}>Use current time</button></div></Field>
             </div>
             <Field label="Reason / Injury"><input value={sickUpdateReason} onChange={e => setSickUpdateReason(e.target.value)} placeholder="e.g. Sprained shoulder"/></Field>
             <Field label="Medical Centre"><input value={sickUpdateLocation} onChange={e => setSickUpdateLocation(e.target.value)} placeholder="e.g. KHATIB MEDICAL CENTRE"/></Field>
