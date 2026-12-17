@@ -33,7 +33,7 @@ export default function Home() {
   const [selected, setSelected] = useState<string[]>([])
   const [search, setSearch] = useState('')
   const [date, setDate] = useState('')
-  const [activeTab, setActiveTab] = useState<'reports' | 'emart' | 'bookinout' | 'appointment' | 'reportsick'>('reports')
+  const [activeTab, setActiveTab] = useState<'reports' | 'emart' | 'bookinout' | 'appointment' | 'reportsick' | 'sickupdate'>('reports')
   const [sickType, setSickType] = useState<'RSI' | 'RSO'>('RSI')
   const [sickTemplate, setSickTemplate] = useState('Morning')
   const [sickGreeting, setSickGreeting] = useState('Good Morning Trainers,')
@@ -43,6 +43,16 @@ export default function Home() {
   const [sickSymptoms, setSickSymptoms] = useState('')
   const [sickSymptomDetails, setSickSymptomDetails] = useState('')
   const [sickAllergies, setSickAllergies] = useState('')
+  const [sickUpdateGreeting, setSickUpdateGreeting] = useState('Good Morning Trainers,')
+  const [sickUpdateSelected, setSickUpdateSelected] = useState('')
+  const [sickUpdateSearch, setSickUpdateSearch] = useState('')
+  const [sickUpdateDate, setSickUpdateDate] = useState('')
+  const [sickUpdateTime, setSickUpdateTime] = useState('')
+  const [sickUpdateReason, setSickUpdateReason] = useState('')
+  const [sickUpdateLocation, setSickUpdateLocation] = useState('')
+  const [sickUpdateStatus, setSickUpdateStatus] = useState('')
+  const [sickUpdateMedications, setSickUpdateMedications] = useState<string[]>([''])
+  const sickStatusPresets = ['1D','2D','3D','4D','5D','6D','LIGHT DUTY','SICK LEAVE','REST IN BUNK','EXCUSE UNIFORM','EXCUSE BOOTS','EXCUSE SHOES','EXCUSE UPPER LIMB','EXCUSE LOWER LIMB','EXCUSE HEAVY LOAD','EXCUSE RMJ']
   const [emartTemplate, setEmartTemplate] = useState('Morning')
   const [emartGreeting, setEmartGreeting] = useState('Good Morning Trainers,')
   const [emartSelected, setEmartSelected] = useState<string[]>([])
@@ -87,6 +97,10 @@ export default function Home() {
   }
   const sickPerson = people.find(p => p.id === sickSelected)
   const sickName = sickPerson ? `${sickPerson.unit} ${sickPerson.rank} ${sickPerson.name}` : '[SELECT CADET]'
+  const sickUpdatePerson = people.find(p => p.id === sickUpdateSelected)
+  const sickUpdateName = sickUpdatePerson ? `${sickUpdatePerson.unit} ${sickUpdatePerson.rank} ${sickUpdatePerson.name}` : '[SELECT CADET]'
+  const sickUpdateMedicationLines = sickUpdateMedications.map(m => m.trim()).filter(Boolean).map((m, i) => `${i+1}. ${m}`).join('\\n')
+  const sickUpdatePreview = `${sickUpdateGreeting.trim() || '[GREETING]'}\\n\\n${sickUpdateName} reported sick on ${sickUpdateDate.trim() || '[DDMMYY]'}, ${sickUpdateTime.trim() || '[TIME]'}hrs for ${sickUpdateReason.trim().toUpperCase() || '[REASON / INJURY]'} at ${sickUpdateLocation.trim().toUpperCase() || '[MEDICAL CENTRE]'}.\\n\\nStatus:\\n${sickUpdateStatus.trim().toUpperCase() || '[STATUS]'}\\n\\nMedication:\\n${sickUpdateMedicationLines || '1. [MEDICATION]'}\\n\\nThank you Trainers.`
   const sickPreview = sickType === 'RSO'
     ? `${sickGreeting.trim() || '[GREETING]'}\n\n${sickName} is requesting permission to report sick outside due to ${sickSymptoms.trim().toUpperCase() || '[SYMPTOMS]'}:\n\n1. ${sickName}\n\n2. ${sickNric.trim() || '[NRIC NUMBER]'}\n\n3. ${sickSymptomDetails.trim().toUpperCase() || '[FURTHER ELABORATION OF SYMPTOMS]'}\n\n4. ${sickAllergies.trim().toUpperCase() || '[ALLERGIES TO MEDICATION]'}\n\nThank you Trainers.`
     : `${sickGreeting.trim() || '[GREETING]'}\n\n${sickName} is requesting to report sick due to ${sickSymptoms.trim().toUpperCase() || '[SYMPTOMS]'}\n\nThank you Trainers.`
@@ -113,7 +127,7 @@ export default function Home() {
     <header className="app-header"><div className="header-inner"><a className="brand" href="/team-movement-reports/"><span className="brand-icon"><Shield size={23} strokeWidth={1.8}/></span><span>86th FAOCC<small>REPORT GENERATOR</small></span></a><div className="header-right"><span className="unit-chip"><span/>Unit workspace</span><div className="avatar">86</div></div></div></header>
     <main className="workspace">
       <div className="page-heading"><div><div className="eyebrow">PERSONNEL & OPERATIONS</div><h1>Report Generator<span>.</span></h1><p>Keep your team in step. Create clear, consistent movement reports.</p></div><div className="date-display"><Clock3 size={15}/><span>{date || 'Unit workspace'}</span></div></div>
-      <div className="navigation"><div className="tabs"><button type="button" className={activeTab === "reports" ? "active" : ""} onClick={() => setActiveTab("reports")}><FileText size={17}/>Movement Report</button><button type="button" className={activeTab === "reportsick" ? "active" : ""} onClick={() => setActiveTab("reportsick")}><FileText size={17}/>Report Sick</button><button type="button" className={activeTab === "appointment" ? "active" : ""} onClick={() => setActiveTab("appointment")}><FileText size={17}/>Appointments</button><button type="button" className={activeTab === "bookinout" ? "active" : ""} onClick={() => setActiveTab("bookinout")}><Clock3 size={17}/>Bookin and out</button><button type="button" className={activeTab === "emart" ? "active" : ""} onClick={() => setActiveTab("emart")}><Users size={17}/>Emart</button></div><span className="workspace-note"><span className="status-dot"/>Ready for movement</span></div>
+      <div className="navigation"><div className="tabs"><button type="button" className={activeTab === "reports" ? "active" : ""} onClick={() => setActiveTab("reports")}><FileText size={17}/>Movement Report</button><button type="button" className={activeTab === "reportsick" ? "active" : ""} onClick={() => setActiveTab("reportsick")}><FileText size={17}/>Report Sick</button><button type="button" className={activeTab === "sickupdate" ? "active" : ""} onClick={() => setActiveTab("sickupdate")}><FileText size={17}/>Sick Update</button><button type="button" className={activeTab === "appointment" ? "active" : ""} onClick={() => setActiveTab("appointment")}><FileText size={17}/>Appointments</button><button type="button" className={activeTab === "bookinout" ? "active" : ""} onClick={() => setActiveTab("bookinout")}><Clock3 size={17}/>Bookin and out</button><button type="button" className={activeTab === "emart" ? "active" : ""} onClick={() => setActiveTab("emart")}><Users size={17}/>Emart</button></div><span className="workspace-note"><span className="status-dot"/>Ready for movement</span></div>
       {activeTab === "reportsick" ? <div className="report-grid">
         <section className="panel form-panel">
           <div className="panel-heading"><span className="section-icon"><FileText size={19}/></span><div><h2>Report Sick</h2><p>Prepare an RSI or RSO request for trainers.</p></div><span className="step-indicator">01 / 02</span></div>
@@ -144,6 +158,41 @@ export default function Home() {
           <div className="report-actions"><button className="btn primary" onClick={() => void copy(sickPreview)}><Copy size={15}/>Copy report</button></div>
           <div className="preview-bottom"><Shield size={14}/>Consistent reporting. Every movement.</div>
         </section><div className="tip-card"><span className="tip-icon"><Info size={18}/></span><div><h3>A quick tip</h3><p>RSI is for reporting sick inside camp. RSO includes NRIC, symptoms, and medication allergy details.</p></div></div></aside>
+      </div> : activeTab === "sickupdate" ? <div className="report-grid">
+        <section className="panel form-panel">
+          <div className="panel-heading"><span className="section-icon"><FileText size={19}/></span><div><h2>Sick Update</h2><p>Record a cadet's medical visit, status and medication.</p></div><span className="step-indicator">01 / 02</span></div>
+          <div className="form-section">
+            <div className="section-label"><span>01</span>Medical visit details</div>
+            <Field label="Greeting"><input value={sickUpdateGreeting} maxLength={200} onChange={e => setSickUpdateGreeting(e.target.value)}/></Field>
+            <div className="personnel-picker sick-personnel-picker">
+              <div className="picker-label"><span>Cadet selection<b>{sickUpdateSelected ? '1 selected' : 'None selected'}</b></span><button type="button" onClick={() => setSickUpdateSelected('')}>Clear</button></div>
+              <div className="search-input"><Search size={16}/><input aria-label="Search cadet for sick update" placeholder="Search by name, unit, or rank…" value={sickUpdateSearch} onChange={e => setSickUpdateSearch(e.target.value)}/></div>
+              <div className="personnel-list">{loading ? <div className="loading-rows">{[1,2,3].map(i => <div key={i} className="skeleton-row"/> )}</div> : loadError ? <div className="list-message">Unable to load personnel. <button type="button" onClick={() => void refresh()}>Try again</button></div> : people.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(sickUpdateSearch.toLowerCase())).length ? people.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(sickUpdateSearch.toLowerCase())).map(p => <label className={`person-row ${sickUpdateSelected === p.id ? 'checked' : ''}`} key={p.id}><input type="radio" name="sick-update-cadet" checked={sickUpdateSelected === p.id} onChange={() => setSickUpdateSelected(p.id)}/><span className="unit-number">{p.unit}</span><span className="rank">{p.rank}</span><span className="person-name">{p.name}</span></label>) : <div className="list-message">{people.length ? 'No personnel match your search.' : 'No personnel found in the fixed roster.'}</div>}</div>
+              <div className="picker-footer"><Users size={13}/>{loading ? 'Loading personnel…' : `${people.length} personnel in your unit`}<span>{sickUpdateSelected ? '1 selected' : '0 selected'}</span></div>
+            </div>
+            <div className="two-col">
+              <Field label="Date (DDMMYY)"><input inputMode="numeric" maxLength={6} placeholder="e.g. 171226" value={sickUpdateDate} onChange={e => setSickUpdateDate(e.target.value.replace(/\\D/g,'').slice(0,6))}/></Field>
+              <Field label="Time"><input inputMode="numeric" maxLength={4} placeholder="e.g. 0940" value={sickUpdateTime} onChange={e => setSickUpdateTime(e.target.value.replace(/\\D/g,'').slice(0,4))}/></Field>
+            </div>
+            <Field label="Reason / Injury"><input value={sickUpdateReason} onChange={e => setSickUpdateReason(e.target.value)} placeholder="e.g. Sprained shoulder"/></Field>
+            <Field label="Medical Centre"><input value={sickUpdateLocation} onChange={e => setSickUpdateLocation(e.target.value)} placeholder="e.g. KHATIB MEDICAL CENTRE"/></Field>
+          </div>
+          <div className="form-section">
+            <div className="section-label"><span>02</span>Status & medication</div>
+            <Field label="Status"><input list="sick-status-presets" value={sickUpdateStatus} onChange={e => setSickUpdateStatus(e.target.value)} placeholder="Type a status or choose a preset"/><datalist id="sick-status-presets">{sickStatusPresets.map(status => <option key={status} value={status}/>)}</datalist></Field>
+            <div className="field">
+              <span>Medication</span>
+              <div className="medication-inputs">{sickUpdateMedications.map((medication, index) => <div className="medication-row" key={index}><input aria-label={`Medication ${index+1}`} value={medication} onChange={e => setSickUpdateMedications(items => items.map((item, i) => i === index ? e.target.value : item))} placeholder={`Medication ${index+1}`}/>{sickUpdateMedications.length > 1 && <button type="button" className="btn subtle" aria-label={`Remove medication ${index+1}`} onClick={() => setSickUpdateMedications(items => items.filter((_, i) => i !== index))}>Remove</button>}</div>)}</div>
+              <button type="button" className="btn subtle add-medication" onClick={() => setSickUpdateMedications(items => [...items, ''])}>+ Add medication</button>
+            </div>
+          </div>
+        </section>
+        <aside className="preview-column"><section className="panel preview-panel">
+          <div className="preview-heading"><div><span className="eyebrow">YOUR MESSAGE</span><h2>Sick update preview</h2></div><span className="preview-status generated"><span/>Live preview</span></div>
+          <pre className="generated-text">{sickUpdatePreview}</pre>
+          <div className="report-actions"><button className="btn primary" onClick={() => void copy(sickUpdatePreview)}><Copy size={15}/>Copy report</button></div>
+          <div className="preview-bottom"><Shield size={14}/>Consistent reporting. Every movement.</div>
+        </section><div className="tip-card"><span className="tip-icon"><Info size={18}/></span><div><h3>A quick tip</h3><p>Choose a preset status or type a custom one. Add as many medication entries as needed.</p></div></div></aside>
       </div> : activeTab === "appointment" ? <div className="report-grid">
         <section className="panel form-panel">
           <div className="panel-heading"><span className="section-icon"><FileText size={19}/></span><div><h2>Requesting for Appointments</h2><p>Prepare an appointment approval request for trainers.</p></div><span className="step-indicator">01 / 02</span></div>
