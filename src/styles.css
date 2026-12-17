@@ -328,3 +328,21 @@ input[type=radio],input[type=checkbox] { accent-color:var(--primary); }
 
 /* Remove the reserved icon indent from template dropdowns now that the sun icon is gone. */
 .template-select>select { padding-left:12px!important; }
+
+
+/* Sick Update form spacing and structured status layout. */
+.sick-personnel-picker { margin-bottom: 24px; }
+.sick-update-visit-fields { margin-top: 2px; }
+.sick-status-builder { margin: 5px 0 18px; padding: 14px; border: 1px solid #ededed; border-radius: 7px; background: #fafafa; }
+.sick-status-builder .section-label { margin-bottom: 13px; }
+.sick-status-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sick-status-fields .field { margin-bottom: 0; }
+.sick-status-fields input[readonly] { background: #f2f2f2; color: #686868; }
+@media(max-width:900px) {
+  .sick-status-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sick-personnel-picker { margin-bottom: 24px; }
+}
+@media(max-width:520px) {
+  .sick-status-fields { grid-template-columns: 1fr 1fr; }
+  .sick-update-visit-fields .time-row { flex-direction: column; }
+}
