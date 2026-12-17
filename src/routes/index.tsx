@@ -43,16 +43,20 @@ export default function Home() {
   const [sickSymptoms, setSickSymptoms] = useState('')
   const [sickSymptomDetails, setSickSymptomDetails] = useState('')
   const [sickAllergies, setSickAllergies] = useState('')
+  const [sickUpdateTemplate, setSickUpdateTemplate] = useState('Morning')
   const [sickUpdateGreeting, setSickUpdateGreeting] = useState('Good Morning Trainers,')
   const [sickUpdateSelected, setSickUpdateSelected] = useState('')
   const [sickUpdateSearch, setSickUpdateSearch] = useState('')
-  const [sickUpdateDate, setSickUpdateDate] = useState('')
+  const [sickUpdateDate, setSickUpdateDate] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` })
   const [sickUpdateTime, setSickUpdateTime] = useState('')
   const [sickUpdateReason, setSickUpdateReason] = useState('')
   const [sickUpdateLocation, setSickUpdateLocation] = useState('')
   const [sickUpdateStatus, setSickUpdateStatus] = useState('')
+  const [sickStatusDays, setSickStatusDays] = useState('')
+  const [sickStatusType, setSickStatusType] = useState('')
+  const [sickStatusStart, setSickStatusStart] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` })
   const [sickUpdateMedications, setSickUpdateMedications] = useState<string[]>([''])
-  const sickStatusPresets = ['1D','2D','3D','4D','5D','6D','LIGHT DUTY','SICK LEAVE','REST IN BUNK','EXCUSE UNIFORM','EXCUSE BOOTS','EXCUSE SHOES','EXCUSE UPPER LIMB','EXCUSE LOWER LIMB','EXCUSE HEAVY LOAD','EXCUSE RMJ']
+  const sickStatusPresets = ['LIGHT DUTY','MC','REST IN BUNK','EXCUSE UNIFORM','EXCUSE BOOTS','EXCUSE SHOES','EXCUSE UPPER LIMB','EXCUSE LOWER LIMB','EXCUSE HEAVY LOAD','EXCUSE RMJ']
   const [emartTemplate, setEmartTemplate] = useState('Morning')
   const [emartGreeting, setEmartGreeting] = useState('Good Morning Trainers,')
   const [emartSelected, setEmartSelected] = useState<string[]>([])
@@ -99,8 +103,12 @@ export default function Home() {
   const sickName = sickPerson ? `${sickPerson.unit} ${sickPerson.rank} ${sickPerson.name}` : '[SELECT CADET]'
   const sickUpdatePerson = people.find(p => p.id === sickUpdateSelected)
   const sickUpdateName = sickUpdatePerson ? `${sickUpdatePerson.unit} ${sickUpdatePerson.rank} ${sickUpdatePerson.name}` : '[SELECT CADET]'
-  const sickUpdateMedicationLines = sickUpdateMedications.map(m => m.trim()).filter(Boolean).map((m, i) => `${i+1}. ${m}`).join('\n')
-  const sickUpdatePreview = `${sickUpdateGreeting.trim() || '[GREETING]'}\n\n${sickUpdateName} reported sick on ${sickUpdateDate.trim() || '[DDMMYY]'}, ${sickUpdateTime.trim() || '[TIME]'}hrs for ${sickUpdateReason.trim().toUpperCase() || '[REASON / INJURY]'} at ${sickUpdateLocation.trim().toUpperCase() || '[MEDICAL CENTRE]'}.\n\nStatus:\n${sickUpdateStatus.trim().toUpperCase() || '[STATUS]'}\n\nMedication:\n${sickUpdateMedicationLines || '1. [MEDICATION]'}\n\nThank you Trainers.`
+  const sickUpdateMedicationLines = sickUpdateMedications.map(m => m.trim()).filter(Boolean).map((m, i) => `${i+1}. ${m}`).join('\\n')
+  const formatSickDate = (value: string) => value ? value.slice(8,10)+value.slice(5,7)+value.slice(2,4) : '[DDMMYY]'
+  const sickStatusEnd = (() => { if (!sickStatusStart || !sickStatusDays) return ''; const d = new Date(sickStatusStart+'T12:00:00'); d.setDate(d.getDate()+Number(sickStatusDays)-1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` })()
+  const sickStructuredStatus = sickStatusDays && sickStatusType ? `${sickStatusDays} ${sickStatusType} ${formatSickDate(sickStatusStart)} - ${formatSickDate(sickStatusEnd)}` : ''
+  const sickStatusLines = [sickUpdateStatus.trim().toUpperCase(), sickStructuredStatus].filter(Boolean).join('\\n')
+  const sickUpdatePreview = `${sickUpdateGreeting.trim() || '[GREETING]'}\\n\\n${sickUpdateName} reported sick on ${formatSickDate(sickUpdateDate)}, ${sickUpdateTime.trim() || '[TIME]'}hrs for ${sickUpdateReason.trim().toUpperCase() || '[REASON / INJURY]'} at ${sickUpdateLocation.trim().toUpperCase() || '[MEDICAL CENTRE]'}.\\n\\nStatus:\\n${sickStatusLines || '[STATUS]'}\\n\\nMedication:\\n${sickUpdateMedicationLines || '1. [MEDICATION]'}\\n\\nThank you Trainers.`
   const sickPreview = sickType === 'RSO'
     ? `${sickGreeting.trim() || '[GREETING]'}\n\n${sickName} is requesting permission to report sick outside due to ${sickSymptoms.trim().toUpperCase() || '[SYMPTOMS]'}:\n\n1. ${sickName}\n\n2. ${sickNric.trim() || '[NRIC NUMBER]'}\n\n3. ${sickSymptomDetails.trim().toUpperCase() || '[FURTHER ELABORATION OF SYMPTOMS]'}\n\n4. ${sickAllergies.trim().toUpperCase() || '[ALLERGIES TO MEDICATION]'}\n\nThank you Trainers.`
     : `${sickGreeting.trim() || '[GREETING]'}\n\n${sickName} is requesting to report sick due to ${sickSymptoms.trim().toUpperCase() || '[SYMPTOMS]'}\n\nThank you Trainers.`
@@ -163,23 +171,35 @@ export default function Home() {
           <div className="panel-heading"><span className="section-icon"><FileText size={19}/></span><div><h2>Sick Update</h2><p>Record a cadet's medical visit, status and medication.</p></div><span className="step-indicator">01 / 02</span></div>
           <div className="form-section">
             <div className="section-label"><span>01</span>Medical visit details</div>
-            <Field label="Greeting"><input value={sickUpdateGreeting} maxLength={200} onChange={e => setSickUpdateGreeting(e.target.value)}/></Field>
+            <div className="two-col">
+              <Field label="Report template"><select value={sickUpdateTemplate} onChange={e => { setSickUpdateTemplate(e.target.value); setSickUpdateGreeting(`Good ${e.target.value} Trainers,`) }}>{['Morning','Afternoon','Evening'].map(t => <option key={t} value={t}>{t} Report</option>)}</select></Field>
+              <Field label="Greeting"><input value={sickUpdateGreeting} maxLength={200} onChange={e => setSickUpdateGreeting(e.target.value)}/></Field>
+            </div>
             <div className="personnel-picker sick-personnel-picker">
               <div className="picker-label"><span>Cadet selection<b>{sickUpdateSelected ? '1 selected' : 'None selected'}</b></span><button type="button" onClick={() => setSickUpdateSelected('')}>Clear</button></div>
               <div className="search-input"><Search size={16}/><input aria-label="Search cadet for sick update" placeholder="Search by name, unit, or rank…" value={sickUpdateSearch} onChange={e => setSickUpdateSearch(e.target.value)}/></div>
               <div className="personnel-list">{loading ? <div className="loading-rows">{[1,2,3].map(i => <div key={i} className="skeleton-row"/> )}</div> : loadError ? <div className="list-message">Unable to load personnel. <button type="button" onClick={() => void refresh()}>Try again</button></div> : people.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(sickUpdateSearch.toLowerCase())).length ? people.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(sickUpdateSearch.toLowerCase())).map(p => <label className={`person-row ${sickUpdateSelected === p.id ? 'checked' : ''}`} key={p.id}><input type="radio" name="sick-update-cadet" checked={sickUpdateSelected === p.id} onChange={() => setSickUpdateSelected(p.id)}/><span className="unit-number">{p.unit}</span><span className="rank">{p.rank}</span><span className="person-name">{p.name}</span></label>) : <div className="list-message">{people.length ? 'No personnel match your search.' : 'No personnel found in the fixed roster.'}</div>}</div>
               <div className="picker-footer"><Users size={13}/>{loading ? 'Loading personnel…' : `${people.length} personnel in your unit`}<span>{sickUpdateSelected ? '1 selected' : '0 selected'}</span></div>
             </div>
-            <div className="two-col">
-              <Field label="Date (DDMMYY)"><input inputMode="numeric" maxLength={6} placeholder="e.g. 171226" value={sickUpdateDate} onChange={e => setSickUpdateDate(e.target.value.replace(/\\D/g,'').slice(0,6))}/></Field>
-              <Field label="Time"><input inputMode="numeric" maxLength={4} placeholder="e.g. 0940" value={sickUpdateTime} onChange={e => setSickUpdateTime(e.target.value.replace(/\\D/g,'').slice(0,4))}/></Field>
+            <div className="two-col sick-update-visit-fields">
+              <Field label="Date"><input type="date" value={sickUpdateDate} onChange={e => setSickUpdateDate(e.target.value)}/></Field>
+              <Field label="Time"><div className="time-row"><input inputMode="numeric" maxLength={4} placeholder="e.g. 0940" value={sickUpdateTime} onChange={e => setSickUpdateTime(e.target.value.replace(/\\D/g,'').slice(0,4))}/><button type="button" className="btn subtle" onClick={() => { const n = new Date(); setSickUpdateTime(String(n.getHours()).padStart(2,'0')+String(n.getMinutes()).padStart(2,'0')) }}>Use current time</button></div></Field>
             </div>
             <Field label="Reason / Injury"><input value={sickUpdateReason} onChange={e => setSickUpdateReason(e.target.value)} placeholder="e.g. Sprained shoulder"/></Field>
             <Field label="Medical Centre"><input value={sickUpdateLocation} onChange={e => setSickUpdateLocation(e.target.value)} placeholder="e.g. KHATIB MEDICAL CENTRE"/></Field>
           </div>
           <div className="form-section">
             <div className="section-label"><span>02</span>Status & medication</div>
-            <Field label="Status"><input list="sick-status-presets" value={sickUpdateStatus} onChange={e => setSickUpdateStatus(e.target.value)} placeholder="Type a status or choose a preset"/><datalist id="sick-status-presets">{sickStatusPresets.map(status => <option key={status} value={status}/>)}</datalist></Field>
+            <Field label="Status (e.g. 3D MC 171226 - 191226)"><input value={sickUpdateStatus} onChange={e => setSickUpdateStatus(e.target.value)} placeholder="Manually enter a status"/></Field>
+            <div className="sick-status-builder">
+              <div className="section-label"><span>Structured status</span></div>
+              <div className="sick-status-fields">
+                <Field label="No. of days"><select value={sickStatusDays} onChange={e => setSickStatusDays(e.target.value)}><option value="">Select days</option>{['1D','2D','3D','4D','5D','6D','7D'].map(day => <option key={day} value={day}>{day}</option>)}</select></Field>
+                <Field label="Status type"><select value={sickStatusType} onChange={e => setSickStatusType(e.target.value)}><option value="">Select status</option>{sickStatusPresets.map(status => <option key={status} value={status}>{status}</option>)}</select></Field>
+                <Field label="Start date"><input type="date" value={sickStatusStart} onChange={e => setSickStatusStart(e.target.value)}/></Field>
+                <Field label="End date (calculated)"><input type="date" value={sickStatusEnd} readOnly/></Field>
+              </div>
+            </div>
             <div className="field">
               <span>Medication</span>
               <div className="medication-inputs">{sickUpdateMedications.map((medication, index) => <div className="medication-row" key={index}><input aria-label={`Medication ${index+1}`} value={medication} onChange={e => setSickUpdateMedications(items => items.map((item, i) => i === index ? e.target.value : item))} placeholder={`Medication ${index+1}`}/>{sickUpdateMedications.length > 1 && <button type="button" className="btn subtle" aria-label={`Remove medication ${index+1}`} onClick={() => setSickUpdateMedications(items => items.filter((_, i) => i !== index))}>Remove</button>}</div>)}</div>
