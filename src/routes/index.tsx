@@ -115,10 +115,10 @@ export default function Home() {
   const orderedPeople = [...people].sort((a, b) => {
     const group = (unit: string) => {
       const value = unit.trim().toUpperCase()
-      if (/^M\\d/.test(value)) return 0
+      if (/^M\d/.test(value)) return 0
       if (!/^(FA|M|L)/.test(value)) return 1
-      if (/^FA\\d/.test(value)) return 2
-      if (/^L\\d/.test(value)) return 3
+      if (/^FA\d/.test(value)) return 2
+      if (/^L\d/.test(value)) return 3
       return 1
     }
     const groupDifference = group(a.unit) - group(b.unit)
