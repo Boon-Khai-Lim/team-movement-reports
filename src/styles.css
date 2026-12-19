@@ -409,3 +409,17 @@ input[type=radio],input[type=checkbox] { accent-color:var(--primary); }
 .cadet-form-actions { display:flex; gap:8px; margin-top:12px; }
 .cadet-editor .field { margin-bottom:0; }
 @media(max-width:720px) { .cadet-editor { padding:13px; } .cadet-form-grid { grid-template-columns:1fr 1fr; gap:9px; } .cadet-form-grid .field:nth-child(3) { grid-column:1 / -1; } .cadet-form-actions { flex-wrap:wrap; } .table-scroll table { min-width:620px; } }
+
+
+/* Two-level FAOCC and FATA workspace navigation. */
+.navigation { align-items:stretch; flex-direction:column; gap:0; }
+.workspace-tabs { gap:24px; }
+.workspace-tabs>button { padding-bottom:12px; }
+.sub-tabs { gap:22px; border-top:1px solid #eeeeee; padding-top:12px; }
+.sub-tabs>button { padding-bottom:12px; }
+@media(max-width:720px) {
+  .navigation { display:block; overflow:hidden; }
+  .workspace-tabs,.sub-tabs { gap:16px; }
+  .workspace-tabs>button,.sub-tabs>button { padding-bottom:10px; }
+  .sub-tabs { padding-top:9px; }
+}
