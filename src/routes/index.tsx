@@ -111,7 +111,6 @@ export default function Home() {
     setEmartTemplate(period); setEmartGreeting(`Good ${period} Trainers,`)
   }, [])
   useEffect(() => { if (!loading && !loadError) localStorage.setItem('faocc-cadet-roster', JSON.stringify(people)) }, [people, loading, loadError])
-  const filtered = orderedPeople.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(search.toLowerCase()))
   const orderedPeople = [...people].sort((a, b) => {
     const group = (unit: string) => {
       const value = unit.trim().toUpperCase()
@@ -124,6 +123,7 @@ export default function Home() {
     const groupDifference = group(a.unit) - group(b.unit)
     return groupDifference || a.unit.localeCompare(b.unit, undefined, { numeric: true })
   })
+  const filtered = orderedPeople.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(search.toLowerCase()))
   const needsSelection = mode === 'single' || mode === 'inclusion' || mode === 'exclusion' || mode === 'platoon1Except' || mode === 'platoon2Except'
   const selectedPeople = people.filter(p => selected.includes(p.id))
   const exceptPlatoon = mode === 'platoon1Except' ? 1 : mode === 'platoon2Except' ? 2 : null
