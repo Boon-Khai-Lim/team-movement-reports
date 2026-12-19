@@ -401,3 +401,11 @@ input[type=radio],input[type=checkbox] { accent-color:var(--primary); }
   cursor:pointer;
 }
 .remove-medication:hover { background:#f0f0f0; color:#444; }
+
+
+/* Cadet List management tab */
+.cadet-editor { margin:22px 0 26px; padding:18px; border:1px solid #ededed; border-radius:8px; background:#fafafa; }
+.cadet-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.cadet-form-actions { display:flex; gap:8px; margin-top:12px; }
+.cadet-editor .field { margin-bottom:0; }
+@media(max-width:720px) { .cadet-editor { padding:13px; } .cadet-form-grid { grid-template-columns:1fr 1fr; gap:9px; } .cadet-form-grid .field:nth-child(3) { grid-column:1 / -1; } .cadet-form-actions { flex-wrap:wrap; } .table-scroll table { min-width:620px; } }
