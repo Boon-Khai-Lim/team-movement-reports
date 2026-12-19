@@ -35,7 +35,6 @@ export default function Home() {
   const [date, setDate] = useState('')
   const [workspaceSection, setWorkspaceSection] = useState<'faocc' | 'fata' | 'cadetlist'>('faocc')
   const [activeTab, setActiveTab] = useState<'reports' | 'emart' | 'bookinout' | 'appointment' | 'reportsick' | 'sickupdate' | 'cadetlist' | 'fata-bookout' | 'fata-ration' | 'fata-movement' | 'fata-sick'>('reports')
-  const [fataTemplate, setFataTemplate] = useState('Evening')
   const [fataGreeting, setFataGreeting] = useState('Good Evening Sirs, Ma’am, and Trainers,')
   const [fataCount, setFataCount] = useState('6')
   const [fataTotal, setFataTotal] = useState('6')
