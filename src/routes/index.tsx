@@ -111,7 +111,7 @@ export default function Home() {
     setEmartTemplate(period); setEmartGreeting(`Good ${period} Trainers,`)
   }, [])
   useEffect(() => { if (!loading && !loadError) localStorage.setItem('faocc-cadet-roster', JSON.stringify(people)) }, [people, loading, loadError])
-  const filtered = people.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(search.toLowerCase()))
+  const filtered = orderedPeople.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(search.toLowerCase()))
   const orderedPeople = [...people].sort((a, b) => {
     const group = (unit: string) => {
       const value = unit.trim().toUpperCase()
