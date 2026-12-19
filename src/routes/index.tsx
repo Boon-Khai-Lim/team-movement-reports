@@ -33,7 +33,13 @@ export default function Home() {
   const [selected, setSelected] = useState<string[]>([])
   const [search, setSearch] = useState('')
   const [date, setDate] = useState('')
-  const [activeTab, setActiveTab] = useState<'reports' | 'emart' | 'bookinout' | 'appointment' | 'reportsick' | 'sickupdate'>('reports')
+  const [activeTab, setActiveTab] = useState<'reports' | 'emart' | 'bookinout' | 'appointment' | 'reportsick' | 'sickupdate' | 'cadetlist'>('reports')
+  const [cadetSearch, setCadetSearch] = useState('')
+  const [cadetUnit, setCadetUnit] = useState('')
+  const [cadetRank, setCadetRank] = useState('OCT')
+  const [cadetName, setCadetName] = useState('')
+  const [editingCadet, setEditingCadet] = useState('')
+  const [cadetPlatoon, setCadetPlatoon] = useState('1')
   const [sickType, setSickType] = useState<'RSI' | 'RSO'>('RSI')
   const [sickTemplate, setSickTemplate] = useState('Morning')
   const [sickGreeting, setSickGreeting] = useState('Good Morning Trainers,')
@@ -79,7 +85,7 @@ export default function Home() {
   const [appointmentTime, setAppointmentTime] = useState('')
   async function refresh() {
     setLoading(true); setLoadError(false)
-    try { setPeople(await getPersonnel()) } catch { setLoadError(true) } finally { setLoading(false) }
+    try { const base = await getPersonnel(); const saved = localStorage.getItem('faocc-cadet-roster'); const parsed = saved ? JSON.parse(saved) as Person[] : base; setPeople(parsed); } catch { setLoadError(true) } finally { setLoading(false) }
   }
   useEffect(() => {
     void refresh()
@@ -89,6 +95,7 @@ export default function Home() {
     setSickTemplate(period); setSickGreeting(`Good ${period} Trainers,`)
     setEmartTemplate(period); setEmartGreeting(`Good ${period} Trainers,`)
   }, [])
+  useEffect(() => { if (!loading && !loadError) localStorage.setItem('faocc-cadet-roster', JSON.stringify(people)) }, [people, loading, loadError])
   const filtered = people.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(search.toLowerCase()))
   const needsSelection = mode === 'single' || mode === 'inclusion' || mode === 'exclusion' || mode === 'platoon1Except' || mode === 'platoon2Except'
   const selectedPeople = people.filter(p => selected.includes(p.id))
@@ -135,8 +142,18 @@ export default function Home() {
     <header className="app-header"><div className="header-inner"><a className="brand" href="/team-movement-reports/"><span className="brand-icon"><Shield size={23} strokeWidth={1.8}/></span><span>86th FAOCC<small>REPORT GENERATOR</small></span></a><div className="header-right"><span className="unit-chip"><span/>Unit workspace</span><div className="avatar">86</div></div></div></header>
     <main className="workspace">
       <div className="page-heading"><div><div className="eyebrow">PERSONNEL & OPERATIONS</div><h1>Report Generator<span>.</span></h1><p>Keep your team in step. Create clear, consistent movement reports.</p></div><div className="date-display"><Clock3 size={15}/><span>{date || 'Unit workspace'}</span></div></div>
-      <div className="navigation"><div className="tabs"><button type="button" className={activeTab === "reports" ? "active" : ""} onClick={() => setActiveTab("reports")}><FileText size={17}/>Movement Report</button><button type="button" className={activeTab === "reportsick" ? "active" : ""} onClick={() => setActiveTab("reportsick")}><FileText size={17}/>Report Sick</button><button type="button" className={activeTab === "sickupdate" ? "active" : ""} onClick={() => setActiveTab("sickupdate")}><FileText size={17}/>Sick Update</button><button type="button" className={activeTab === "appointment" ? "active" : ""} onClick={() => setActiveTab("appointment")}><FileText size={17}/>Appointments</button><button type="button" className={activeTab === "bookinout" ? "active" : ""} onClick={() => setActiveTab("bookinout")}><Clock3 size={17}/>Bookin and out</button><button type="button" className={activeTab === "emart" ? "active" : ""} onClick={() => setActiveTab("emart")}><Users size={17}/>Emart</button></div><span className="workspace-note"><span className="status-dot"/>Ready for movement</span></div>
-      {activeTab === "reportsick" ? <div className="report-grid">
+      <div className="navigation"><div className="tabs"><button type="button" className={activeTab === "reports" ? "active" : ""} onClick={() => setActiveTab("reports")}><FileText size={17}/>Movement Report</button><button type="button" className={activeTab === "reportsick" ? "active" : ""} onClick={() => setActiveTab("reportsick")}><FileText size={17}/>Report Sick</button><button type="button" className={activeTab === "sickupdate" ? "active" : ""} onClick={() => setActiveTab("sickupdate")}><FileText size={17}/>Sick Update</button><button type="button" className={activeTab === "appointment" ? "active" : ""} onClick={() => setActiveTab("appointment")}><FileText size={17}/>Appointments</button><button type="button" className={activeTab === "bookinout" ? "active" : ""} onClick={() => setActiveTab("bookinout")}><Clock3 size={17}/>Bookin and out</button><button type="button" className={activeTab === "emart" ? "active" : ""} onClick={() => setActiveTab("emart")}><Users size={17}/>Emart</button><button type="button" className={activeTab === "cadetlist" ? "active" : ""} onClick={() => setActiveTab("cadetlist")}><Users size={17}/>Cadet List</button></div><span className="workspace-note"><span className="status-dot"/>Ready for movement</span></div>
+      {activeTab === "cadetlist" ? <section className="panel management-panel">
+        <div className="management-heading"><div><h2>Cadet List</h2><p>Manage the shared personnel list used by all report tabs. Changes are saved in this browser.</p></div><span className="step-indicator">{people.length} CADETS</span></div>
+        <div className="management-search"><div className="search-input"><Search size={16}/><input placeholder="Search by ID, name or rank…" value={cadetSearch} onChange={e => setCadetSearch(e.target.value)}/></div></div>
+        <form className="person-form cadet-editor" onSubmit={e => { e.preventDefault(); const unit=cadetUnit.trim().toUpperCase(); const name=cadetName.trim().toUpperCase(); if(!unit || !name) return; if(editingCadet){setPeople(ps=>ps.map(p=>p.id===editingCadet?{...p,unit,rank:cadetRank,name,platoon:Number(cadetPlatoon)}:p));} else {if(people.some(p=>p.unit.toLowerCase()===unit.toLowerCase())){toast.error('That cadet ID is already in use');return;} setPeople(ps=>[...ps,{id:String(Math.max(0,...ps.map(p=>Number(p.id)||0))+1),unit,rank:cadetRank,name,platoon:Number(cadetPlatoon)}]);} setCadetUnit('');setCadetName('');setCadetRank('OCT');setCadetPlatoon('1');setEditingCadet('');toast.success(editingCadet?'Cadet updated':'Cadet added'); }}>
+          <div className="section-label"><span>{editingCadet?'EDIT':'ADD'}</span>{editingCadet?'Edit cadet':'Add a cadet'}</div>
+          <div className="cadet-form-grid"><Field label="Cadet ID"><input required value={cadetUnit} onChange={e=>setCadetUnit(e.target.value.toUpperCase())} placeholder="e.g. FA109"/></Field><Field label="Rank"><select value={cadetRank} onChange={e=>setCadetRank(e.target.value)}><option>OCT</option><option>LTA</option><option>2LT</option><option> CPT</option></select></Field><Field label="Name"><input required value={cadetName} onChange={e=>setCadetName(e.target.value)} placeholder="Full name"/></Field><Field label="Platoon"><select value={cadetPlatoon} onChange={e=>setCadetPlatoon(e.target.value)}><option value="1">Platoon 1</option><option value="2">Platoon 2</option></select></Field></div>
+          <div className="cadet-form-actions"><button className="btn primary" type="submit">{editingCadet?'Save changes':'Add cadet'}</button>{editingCadet && <button type="button" className="btn" onClick={()=>{setEditingCadet('');setCadetUnit('');setCadetName('');}}>Cancel</button>}</div>
+        </form>
+        <div className="table-scroll"><table><thead><tr><th>CADET ID</th><th>RANK</th><th>NAME</th><th>PLATOON</th><th>ACTIONS</th></tr></thead><tbody>{people.filter(p=>(p.unit+' '+p.rank+' '+p.name).toLowerCase().includes(cadetSearch.toLowerCase())).sort((a,b)=>a.unit.localeCompare(b.unit,undefined,{numeric:true})).map(p=><tr key={p.id}><td><span className="unit-number">{p.unit}</span></td><td>{p.rank}</td><td className="roster-name">{p.name}</td><td><span className="platoon-badge">{p.platoon}</span></td><td><div className="row-actions"><button type="button" title="Edit cadet" aria-label={'Edit '+p.name} onClick={()=>{setEditingCadet(p.id);setCadetUnit(p.unit);setCadetRank(p.rank);setCadetName(p.name);setCadetPlatoon(String(p.platoon));}}>Edit</button><button type="button" title="Remove cadet" aria-label={'Remove '+p.name} onClick={()=>{if(window.confirm('Remove '+p.name+' from the cadet list?')){setPeople(ps=>ps.filter(x=>x.id!==p.id));if(editingCadet===p.id)setEditingCadet('');}}}>Remove</button></div></td></tr>)}</tbody></table></div>
+        <div className="table-footer">Showing {people.filter(p=>(p.unit+' '+p.rank+' '+p.name).toLowerCase().includes(cadetSearch.toLowerCase())).length} of {people.length} cadets. Updates are reflected across all report selectors.</div>
+      </section> : activeTab === "reportsick" ? <div className="report-grid">
         <section className="panel form-panel">
           <div className="panel-heading"><span className="section-icon"><FileText size={19}/></span><div><h2>Report Sick</h2><p>Prepare an RSI or RSO request for trainers.</p></div><span className="step-indicator">01 / 02</span></div>
           <div className="form-section">
