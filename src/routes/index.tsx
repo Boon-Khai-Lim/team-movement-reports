@@ -100,7 +100,7 @@ export default function Home() {
   const [appointmentTime, setAppointmentTime] = useState('')
   async function refresh() {
     setLoading(true); setLoadError(false)
-    try { const base = await getPersonnel(); const saved = localStorage.getItem('faocc-cadet-roster'); const parsed = saved ? JSON.parse(saved) as Person[] : base; setPeople(parsed); } catch { setLoadError(true) } finally { setLoading(false) }
+    try { const base = await getPersonnel(); const saved = localStorage.getItem('faocc-cadet-roster'); const parsed = saved ? JSON.parse(saved) as Person[] : base; const fataIds: Record<string, string> = { 'LIM BOON KHAI': 'FATA1', 'AI BOXUAN': 'FATA2', 'JOSHUA KEE JIAWEI': 'FATA3', 'ANG KAI YUE STANLEY': 'FATA4', 'KHOR KAI CE': 'FATA5', 'ENG CERISE': 'FATA6' }; const updated = parsed.map(person => fataIds[person.name] ? { ...person, unit: fataIds[person.name] } : person); setPeople(updated); } catch { setLoadError(true) } finally { setLoading(false) }
   }
   useEffect(() => {
     void refresh()
