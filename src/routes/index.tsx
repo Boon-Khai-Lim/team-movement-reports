@@ -173,14 +173,14 @@ export default function Home() {
   const movementFrom = origin.trim().toUpperCase() || '[ORIGIN]'
   const movementTo = destination.trim().toUpperCase() || '[DESTINATION]'
   const movementNames = exceptPlatoon !== null ? selectedExceptions.map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n') : mode === 'entire' || mode === 'platoon1' || mode === 'platoon2' ? people.filter(p => mode === 'entire' || p.platoon === (mode === 'platoon1' ? 1 : 2)).map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n') : selectedPeople.map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n')
-  const movementSubject = mode === 'single' && selectedPeople[0] ? `${selectedPeople[0].unit} ${selectedPeople[0].rank} ${selectedPeople[0].name}` : mode === 'entire' ? unitDesignation : mode === 'platoon1' ? 'PLATOON 1' : mode === 'platoon2' ? 'PLATOON 2' : mode === 'platoon1Except' ? 'PLATOON 1 less the following cadets' : mode === 'platoon2Except' ? 'PLATOON 2 less the following cadets' : mode === 'exclusion' ? (unitDesignation === '86th FAOCC less the MTR cadets' ? '86th FAOCC less the MTR cadets and the following cadets' : `${unitDesignation} less the following cadets`) : 'The following cadets'
+  const movementSubject = mode === 'single' && selectedPeople[0] ? `${selectedPeople[0].unit} ${selectedPeople[0].rank} ${selectedPeople[0].name}` : mode === 'entire' ? unitDesignation : mode === 'platoon1' ? 'PLATOON 1' : mode === 'platoon2' ? 'PLATOON 2' : mode === 'platoon1Except' ? 'PLATOON 1 less the following cadets' : mode === 'platoon2Except' ? 'PLATOON 2 less the following cadets' : mode === 'exclusion' ? (unitDesignation === '86th FAOCC less the MTR cadets' ? `86th FAOCC less the MTR cadets and the following cadet${selectedExceptions.length === 1 ? '' : 's'}` : `${unitDesignation} less the following cadet${selectedExceptions.length === 1 ? '' : 's'}`) : 'The following cadets'
   const movementVerb = mode === 'inclusion' || mode === 'platoon1Except' || mode === 'platoon2Except' ? 'have' : 'has'
   const movementPreview = `${greeting.trim() || '[GREETING]'}\n\n${mode === 'single' && selectedPeople[0] ? `${movementSubject.toUpperCase()} has left ${movementFrom} and reached ${movementTo} as at ${time || '[TIME]'} HRS.` : `${movementSubject} ${movementVerb} left ${movementFrom} and reached ${movementTo} as at ${time || '[TIME]'}HRS.`}${needsSelection && mode !== 'single' && movementNames ? `\n\n${movementNames}` : ''}\n\nThank you ${workspaceSection === 'fata' ? 'Sirs, Ma’am, and Trainers' : 'Trainers'}.`
   const fataSelectionNames = (fataMode === 'exclusion' ? fataSelectedPeople : fataIncludedPeople).map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n')
   const fataSelectionSubject = fataMode === 'single' && fataIncludedPeople[0]
     ? `${fataIncludedPeople[0].unit} ${fataIncludedPeople[0].rank} ${fataIncludedPeople[0].name}`
     : fataMode === 'inclusion' ? 'The following cadets'
-    : fataMode === 'exclusion' ? `${fataMovementUnit.trim() || 'FATA'} less the following cadets`
+    : fataMode === 'exclusion' ? `${fataMovementUnit.trim() || 'FATA'} less the following cadet${fataSelectedPeople.length === 1 ? '' : 's'}`
     : (fataMovementUnit.trim() || 'FATA')
   const fataSelectionVerb = fataMode === 'inclusion' ? 'have' : 'has'
   const fataSelectionDetails = fataMode !== 'entire' && fataSelectionNames ? `\n\n${fataSelectionNames}` : ''
