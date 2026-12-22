@@ -170,13 +170,17 @@ export default function Home() {
   const movementSubject = mode === 'single' && selectedPeople[0] ? `${selectedPeople[0].unit} ${selectedPeople[0].rank} ${selectedPeople[0].name}` : mode === 'entire' ? unitDesignation : mode === 'platoon1' ? 'PLATOON 1' : mode === 'platoon2' ? 'PLATOON 2' : mode === 'platoon1Except' ? 'PLATOON 1 less the following cadets' : mode === 'platoon2Except' ? 'PLATOON 2 less the following cadets' : mode === 'exclusion' ? (unitDesignation === '86th FAOCC less the MTR cadets' ? '86th FAOCC less the MTR cadets and the following cadets' : `${unitDesignation} less the following cadets`) : 'The following cadets'
   const movementVerb = mode === 'inclusion' || mode === 'platoon1Except' || mode === 'platoon2Except' ? 'have' : 'has'
   const movementPreview = `${greeting.trim() || '[GREETING]'}\n\n${movementSubject} ${movementVerb} left ${movementFrom} and reached ${movementTo} as at ${time || '[TIME]'}HRS.${needsSelection && mode !== 'single' && movementNames ? `\n\n${movementNames}` : ''}\n\nThank you Trainers.`
-  const fataSelectionNames = fataIncludedPeople.map(p => `${p.unit} ${p.rank} ${p.name}`).join('\\n')
-  const fataCountNoun = fataIncludedPeople.length === 1 ? 'cadet has' : 'cadets have'
-  const fataSelectionDetails = fataMode !== 'entire' && fataSelectionNames ? `\\n\\n${fataSelectionNames}` : ''
-  const fataBookoutPreview = `${fataGreeting.trim() || '[GREETING]'}\\n\\n${fataIncludedPeople.length}/${fataPeople.length} ${fataCountNoun} booked out of ${fataLocation || '[LOCATION]'} at ${fataTime || '[TIME]'}HRS.${fataSelectionDetails}\\n\\nThank you Sirs, Ma’am, and Trainers.`
-  const fataRationPreview = `${fataGreeting.trim() || '[GREETING]'}\\n\\n${fataIncludedPeople.length}/${fataPeople.length} ${fataCountNoun} scanned for our ${fataMeal} ration under ${fataUnit}.${fataSelectionDetails}\\n\\nThank you Sirs, Ma’am, and Trainers.`
-\nThank you Sirs, Ma’am, and Trainers.`
-  const fataMovementPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataMovementUnit || '[UNIT]'} has left ${fataOrigin || '[ORIGIN]'} and reached ${fataDestination || '[DESTINATION]'} as at ${fataTime || '[TIME]'}HR.${fataIncludedPeople.length && fataMode !== 'entire' ? `\n\n${fataIncludedPeople.map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n')}` : ''}\n\nThank you Sirs, Ma’am, and Trainers.`
+  const fataSelectionNames = (fataMode === 'exclusion' ? fataSelectedPeople : fataIncludedPeople).map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n')
+  const fataSelectionSubject = fataMode === 'single' && fataIncludedPeople[0]
+    ? `${fataIncludedPeople[0].unit} ${fataIncludedPeople[0].rank} ${fataIncludedPeople[0].name}`
+    : fataMode === 'inclusion' ? 'The following cadets'
+    : fataMode === 'exclusion' ? `${fataMovementUnit.trim() || 'FATA'} less the following cadets`
+    : (fataMovementUnit.trim() || 'FATA')
+  const fataSelectionVerb = fataMode === 'inclusion' ? 'have' : 'has'
+  const fataSelectionDetails = fataMode !== 'entire' && fataSelectionNames ? `\n\n${fataSelectionNames}` : ''
+  const fataBookoutPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSelectionSubject} ${fataMode === 'single' ? 'has' : fataSelectionVerb} booked out of ${fataLocation || '[LOCATION]'} at ${fataTime || '[TIME]'}HRS.${fataSelectionDetails}\n\nThank you Sirs, Ma’am, and Trainers.`
+  const fataRationPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSelectionSubject} ${fataMode === 'single' ? 'has' : fataSelectionVerb} scanned for our ${fataMeal} ration under ${fataUnit}.${fataSelectionDetails}\n\nThank you Sirs, Ma’am, and Trainers.`
+  const fataMovementPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSelectionSubject} ${fataSelectionVerb} left ${fataOrigin || '[ORIGIN]'} and reached ${fataDestination || '[DESTINATION]'} as at ${fataTime || '[TIME]'}HR.${fataSelectionDetails}\n\nThank you Sirs, Ma’am, and Trainers.`
   const fataSickPerson = fataIncludedPeople[0]
   const fataSickName = fataSickPerson ? `${fataSickPerson.unit} ${fataSickPerson.rank} ${fataSickPerson.name}` : '[SYN ID] OCT [FULL NAME]'
   const fataSickPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSickName} is requesting permission to report sick outside due to ${fataSymptoms.trim() || '[ILLNESS]'}:\n\n1. ${fataSickName}\n\n2. ${fataNric.trim() || '[FULL NRIC]'}\n\n3. ${fataSymptoms.trim() || '[SYMPTOMS/REASON]'}\n\n4. ${fataAllergies.trim() || '[ALLERGY TO MEDS]'}\n\nThank you Sirs, Ma’am, and Trainers.`
