@@ -34,7 +34,7 @@ export default function Home() {
   const [search, setSearch] = useState('')
   const [date, setDate] = useState('')
   const [workspaceSection, setWorkspaceSection] = useState<'faocc' | 'fata' | 'cadetlist'>('faocc')
-  const [activeTab, setActiveTab] = useState<'reports' | 'emart' | 'bookinout' | 'appointment' | 'reportsick' | 'sickupdate' | 'cadetlist' | 'fata-bookout' | 'fata-ration' | 'fata-movement' | 'fata-sick' | 'fata-sickupdate' | 'fata-appointment' | 'fata-emart'>('reports')
+  const [activeTab, setActiveTab] = useState<'reports' | 'emart' | 'bookinout' | 'appointment' | 'reportsick' | 'sickupdate' | 'cadetlist' | 'fata-bookout' | 'fata-ration' | 'fata-movement' | 'fata-sick' | 'fata-sickupdate' | 'fata-appointment' | 'fata-emart' | 'paradestate'>('reports')
   const [fataGreeting, setFataGreeting] = useState('Good Evening Sirs, Ma’am, and Trainers,')
   const [fataTime, setFataTime] = useState('1817')
 
