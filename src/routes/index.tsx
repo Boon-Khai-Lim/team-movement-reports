@@ -184,7 +184,8 @@ export default function Home() {
     : (fataMovementUnit.trim() || 'FATA')
   const fataSelectionVerb = fataMode === 'inclusion' ? 'have' : 'has'
   const fataSelectionDetails = fataMode !== 'entire' && fataSelectionNames ? `\n\n${fataSelectionNames}` : ''
-  const fataAbsenceText = fataAbsences.map(item => [item.name.trim(), item.reason.trim(), item.dates.trim() ? `(${item.dates.trim()})` : ''].filter(Boolean).join('\n')).filter(Boolean).join('\n\n') || 'NIL'\n  const fataRationPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataPresentCadets || '0'}/${fataTotalCadets || '0'} cadets have scanned for our ${fataMeal} ration under ${fataUnit}.\n\nNot Present in Camp:\n${fataAbsenceText}\n\nThank you Sirs, Ma’am, and Trainers.`
+  const fataAbsenceText = fataAbsences.map(item => [item.name.trim(), item.reason.trim(), item.dates.trim() ? `(${item.dates.trim()})` : ''].filter(Boolean).join('\n')).filter(Boolean).join('\n\n') || 'NIL'
+  const fataRationPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataPresentCadets || '0'}/${fataTotalCadets || '0'} cadets have scanned for our ${fataMeal} ration under ${fataUnit}.\n\nNot Present in Camp:\n${fataAbsenceText}\n\nThank you Sirs, Ma’am, and Trainers.`
   const fataMovementPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataMode === 'single' ? `${fataSelectionSubject.toUpperCase()} has left ${(fataOrigin || '[ORIGIN]').toUpperCase()} and reached ${(fataDestination || '[DESTINATION]').toUpperCase()} as at ${fataTime || '[TIME]'} HRS.` : `${fataSelectionSubject} ${fataSelectionVerb} left ${fataOrigin || '[ORIGIN]'} and reached ${fataDestination || '[DESTINATION]'} as at ${fataTime || '[TIME]'}HR.${fataSelectionDetails}`}\n\nThank you Sirs, Ma’am, and Trainers.`
   const fataSickPerson = fataIncludedPeople[0]
   const fataSickName = fataSickPerson ? `${fataSickPerson.unit} ${fataSickPerson.rank} ${fataSickPerson.name}` : '[SYN ID] OCT [FULL NAME]'
