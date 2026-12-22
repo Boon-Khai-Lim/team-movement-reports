@@ -46,6 +46,8 @@ export default function Home() {
   const [fataOrigin, setFataOrigin] = useState('MUSLIM COOKHOUSE')
   const [fataDestination, setFataDestination] = useState('24SA')
   const [fataCadet, setFataCadet] = useState('')
+  const [fataSelected, setFataSelected] = useState<string[]>([])
+  const [fataSearch, setFataSearch] = useState('')
   const [fataNric, setFataNric] = useState('')
   const [fataSymptoms, setFataSymptoms] = useState('')
   const [fataAllergies, setFataAllergies] = useState('')
@@ -124,6 +126,9 @@ export default function Home() {
     return groupDifference || a.unit.localeCompare(b.unit, undefined, { numeric: true })
   })
   const filtered = orderedPeople.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(search.toLowerCase()))
+  const fataPeople = orderedPeople.filter(p => /^FATA/i.test(p.unit.trim()))
+  const fataSelectedPeople = fataPeople.filter(p => fataSelected.includes(p.id))
+  const filteredFataPeople = fataPeople.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(fataSearch.toLowerCase()))
   const needsSelection = mode === 'single' || mode === 'inclusion' || mode === 'exclusion' || mode === 'platoon1Except' || mode === 'platoon2Except'
   const selectedPeople = people.filter(p => selected.includes(p.id))
   const exceptPlatoon = mode === 'platoon1Except' ? 1 : mode === 'platoon2Except' ? 2 : null
@@ -165,11 +170,11 @@ export default function Home() {
   const movementSubject = mode === 'single' && selectedPeople[0] ? `${selectedPeople[0].unit} ${selectedPeople[0].rank} ${selectedPeople[0].name}` : mode === 'entire' ? unitDesignation : mode === 'platoon1' ? 'PLATOON 1' : mode === 'platoon2' ? 'PLATOON 2' : mode === 'platoon1Except' ? 'PLATOON 1 less the following cadets' : mode === 'platoon2Except' ? 'PLATOON 2 less the following cadets' : mode === 'exclusion' ? (unitDesignation === '86th FAOCC less the MTR cadets' ? '86th FAOCC less the MTR cadets and the following cadets' : `${unitDesignation} less the following cadets`) : 'The following cadets'
   const movementVerb = mode === 'inclusion' || mode === 'platoon1Except' || mode === 'platoon2Except' ? 'have' : 'has'
   const movementPreview = `${greeting.trim() || '[GREETING]'}\n\n${movementSubject} ${movementVerb} left ${movementFrom} and reached ${movementTo} as at ${time || '[TIME]'}HRS.${needsSelection && mode !== 'single' && movementNames ? `\n\n${movementNames}` : ''}\n\nThank you Trainers.`
-  const fataBookoutPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataCount || '[COUNT]'}/${fataTotal || '[TOTAL]'} cadets have booked out of ${fataLocation || '[LOCATION]'} at ${fataTime || '[TIME]'}HRS.\n\nThank you Sirs, Ma’am, and Trainers.`
-  const fataRationPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataCount || '[COUNT]'}/${fataTotal || '[TOTAL]'} cadets have scanned for our ${fataMeal} ration under ${fataUnit}.
+  const fataBookoutPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSelected.length}/${fataPeople.length} cadets have booked out of ${fataLocation || '[LOCATION]'} at ${fataTime || '[TIME]'}HRS.\n\nThank you Sirs, Ma’am, and Trainers.`
+  const fataRationPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSelected.length}/${fataPeople.length} cadets have scanned for our ${fataMeal} ration under ${fataUnit}.
 \nThank you Sirs, Ma’am, and Trainers.`
   const fataMovementPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataMovementUnit || '[UNIT]'} has left ${fataOrigin || '[ORIGIN]'} and reached ${fataDestination || '[DESTINATION]'} as at ${fataTime || '[TIME]'}HR.\n\nThank you Sirs, Ma’am, and Trainers.`
-  const fataSickPerson = people.find(p => p.id === fataCadet)
+  const fataSickPerson = people.find(p => p.id === (fataSelected[0] || fataCadet))
   const fataSickName = fataSickPerson ? `${fataSickPerson.unit} ${fataSickPerson.rank} ${fataSickPerson.name}` : '[SYN ID] OCT [FULL NAME]'
   const fataSickPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSickName} is requesting permission to report sick outside due to ${fataSymptoms.trim() || '[ILLNESS]'}:\n\n1. ${fataSickName}\n\n2. ${fataNric.trim() || '[FULL NRIC]'}\n\n3. ${fataSymptoms.trim() || '[SYMPTOMS/REASON]'}\n\n4. ${fataAllergies.trim() || '[ALLERGY TO MEDS]'}\n\nThank you Sirs, Ma’am, and Trainers.`
   return <div className="app-shell">
