@@ -44,6 +44,7 @@ export default function Home() {
   const [fataOrigin, setFataOrigin] = useState('MUSLIM COOKHOUSE')
   const [fataDestination, setFataDestination] = useState('24SA')
   const [fataSelected, setFataSelected] = useState<string[]>([])
+  const [fataMode, setFataMode] = useState<Mode>('inclusion')
   const [fataSearch, setFataSearch] = useState('')
   const [fataNric, setFataNric] = useState('')
   const [fataSymptoms, setFataSymptoms] = useState('')
@@ -125,6 +126,8 @@ export default function Home() {
   const filtered = orderedPeople.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(search.toLowerCase()))
   const fataPeople = orderedPeople.filter(p => /^FATA/i.test(p.unit.trim()))
   const fataSelectedPeople = fataPeople.filter(p => fataSelected.includes(p.id))
+  const fataIncludedPeople = fataMode === 'entire' ? fataPeople : fataMode === 'exclusion' ? fataPeople.filter(p => !fataSelected.includes(p.id)) : fataMode === 'single' ? fataSelectedPeople.slice(0, 1) : fataSelectedPeople
+  const fataPickerNeeded = fataMode !== 'entire'
   const filteredFataPeople = fataPeople.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(fataSearch.toLowerCase()))
   const needsSelection = mode === 'single' || mode === 'inclusion' || mode === 'exclusion' || mode === 'platoon1Except' || mode === 'platoon2Except'
   const selectedPeople = people.filter(p => selected.includes(p.id))
@@ -167,11 +170,11 @@ export default function Home() {
   const movementSubject = mode === 'single' && selectedPeople[0] ? `${selectedPeople[0].unit} ${selectedPeople[0].rank} ${selectedPeople[0].name}` : mode === 'entire' ? unitDesignation : mode === 'platoon1' ? 'PLATOON 1' : mode === 'platoon2' ? 'PLATOON 2' : mode === 'platoon1Except' ? 'PLATOON 1 less the following cadets' : mode === 'platoon2Except' ? 'PLATOON 2 less the following cadets' : mode === 'exclusion' ? (unitDesignation === '86th FAOCC less the MTR cadets' ? '86th FAOCC less the MTR cadets and the following cadets' : `${unitDesignation} less the following cadets`) : 'The following cadets'
   const movementVerb = mode === 'inclusion' || mode === 'platoon1Except' || mode === 'platoon2Except' ? 'have' : 'has'
   const movementPreview = `${greeting.trim() || '[GREETING]'}\n\n${movementSubject} ${movementVerb} left ${movementFrom} and reached ${movementTo} as at ${time || '[TIME]'}HRS.${needsSelection && mode !== 'single' && movementNames ? `\n\n${movementNames}` : ''}\n\nThank you Trainers.`
-  const fataBookoutPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSelected.length}/${fataPeople.length} cadets have booked out of ${fataLocation || '[LOCATION]'} at ${fataTime || '[TIME]'}HRS.\n\nThank you Sirs, Ma’am, and Trainers.`
-  const fataRationPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSelected.length}/${fataPeople.length} cadets have scanned for our ${fataMeal} ration under ${fataUnit}.
+  const fataBookoutPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataIncludedPeople.length}/${fataPeople.length} cadets have booked out of ${fataLocation || '[LOCATION]'} at ${fataTime || '[TIME]'}HRS.\n\nThank you Sirs, Ma’am, and Trainers.`
+  const fataRationPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataIncludedPeople.length}/${fataPeople.length} cadets have scanned for our ${fataMeal} ration under ${fataUnit}.
 \nThank you Sirs, Ma’am, and Trainers.`
-  const fataMovementPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataMovementUnit || '[UNIT]'} has left ${fataOrigin || '[ORIGIN]'} and reached ${fataDestination || '[DESTINATION]'} as at ${fataTime || '[TIME]'}HR.${fataSelectedPeople.length ? `\n\n${fataSelectedPeople.map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n')}` : ''}\n\nThank you Sirs, Ma’am, and Trainers.`
-  const fataSickPerson = people.find(p => p.id === fataSelected[0])
+  const fataMovementPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataMovementUnit || '[UNIT]'} has left ${fataOrigin || '[ORIGIN]'} and reached ${fataDestination || '[DESTINATION]'} as at ${fataTime || '[TIME]'}HR.${fataSelectedPeople.length ? `\n\n${fataIncludedPeople.map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n')}` : ''}\n\nThank you Sirs, Ma’am, and Trainers.`
+  const fataSickPerson = fataIncludedPeople[0]
   const fataSickName = fataSickPerson ? `${fataSickPerson.unit} ${fataSickPerson.rank} ${fataSickPerson.name}` : '[SYN ID] OCT [FULL NAME]'
   const fataSickPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSickName} is requesting permission to report sick outside due to ${fataSymptoms.trim() || '[ILLNESS]'}:\n\n1. ${fataSickName}\n\n2. ${fataNric.trim() || '[FULL NRIC]'}\n\n3. ${fataSymptoms.trim() || '[SYMPTOMS/REASON]'}\n\n4. ${fataAllergies.trim() || '[ALLERGY TO MEDS]'}\n\nThank you Sirs, Ma’am, and Trainers.`
   return <div className="app-shell">
@@ -195,13 +198,15 @@ export default function Home() {
           </div>
           <div className="form-section">
             <div className="section-label"><span>02</span>Cadet selection</div>
-            <div className="personnel-picker">
-              <div className="picker-label"><span>Cadet selection<b>{fataSelected.length} selected</b></span><div><button type="button" onClick={() => setFataSelected([])}>Clear</button></div></div>
-              <div className="search-input"><Search size={16}/><input aria-label="Search FATA cadets" placeholder="Search by name, unit, or rank…" value={fataSearch} onChange={e=>setFataSearch(e.target.value)}/></div>
-              <div className="personnel-list">{loading ? <div className="loading-rows">{[1,2,3].map(i=><div key={i} className="skeleton-row"/>)}</div> : loadError ? <div className="list-message">Unable to load personnel. <button type="button" onClick={()=>void refresh()}>Try again</button></div> : filteredFataPeople.length ? filteredFataPeople.map(p=><label className={"person-row "+(fataSelected.includes(p.id) ? "checked" : "")} key={p.id}><input type={activeTab === "fata-sick" ? "radio" : "checkbox"} name={activeTab === "fata-sick" ? "fata-sick-cadet" : undefined} checked={fataSelected.includes(p.id)} onChange={()=>setFataSelected(ids=>activeTab === "fata-sick" ? [p.id] : ids.includes(p.id) ? ids.filter(id=>id!==p.id) : [...ids,p.id])}/><span className="unit-number">{p.unit}</span><span className="rank">{p.rank}</span><span className="person-name">{p.name}</span></label>) : <div className="list-message">No FATA cadets match your search.</div>}</div>
-              <div className="picker-footer"><Users size={13}/>{loading ? "Loading personnel…" : fataPeople.length+" FATA cadets in your unit"}<span>{fataSelected.length} selected</span></div>
+            <div className="mode-grid">
+              {([["inclusion","Selected Personnel","Only the cadets you select"],["exclusion","Everyone Except","All FATA cadets except those selected"],["entire","Entire Unit","All FATA cadets"],["single","Single Cadet","Select one FATA cadet"]] as const).map(([value,title,description])=><label key={value} className={"mode-option "+(fataMode===value ? "selected" : "")}><input type="radio" name="fata-selection-mode" checked={fataMode===value} onChange={()=>{setFataMode(value);if(value==="single")setFataSelected(ids=>ids.slice(0,1))}}/><span><strong>{title}</strong><small>{description}</small></span></label>)}
             </div>
-            <div className="selected-fata"><div className="picker-label"><span>Selected cadets<b>{fataSelectedPeople.length}</b></span><button type="button" onClick={()=>setFataSelected([])}>Clear all</button></div>{fataSelectedPeople.length ? <div className="selected-fata-list">{fataSelectedPeople.map(p=><div className="selected-fata-item" key={p.id}><span className="unit-number">{p.unit}</span><span>{p.rank} {p.name}</span><button type="button" aria-label={"Remove "+p.name} onClick={()=>setFataSelected(ids=>ids.filter(id=>id!==p.id))}><X size={14}/></button></div>)}</div> : <div className="list-message">No cadets selected.</div>}</div>
+            {fataPickerNeeded ? <div className="personnel-picker">
+              <div className="picker-label"><span>{fataMode === "single" ? "Cadet" : "Cadets"}<b>{fataSelected.length} selected</b></span><div>{fataMode !== "single" && <button type="button" onClick={()=>setFataSelected(ids=>Array.from(new Set([...ids,...filteredFataPeople.map(p=>p.id)])))}>Select all shown</button>}<button type="button" onClick={()=>setFataSelected([])}>Clear</button></div></div>
+              <div className="search-input"><Search size={16}/><input aria-label="Search FATA cadets" placeholder="Search by name, unit, or rank…" value={fataSearch} onChange={e=>setFataSearch(e.target.value)}/></div>
+              <div className="personnel-list">{loading ? <div className="loading-rows">{[1,2,3].map(i=><div key={i} className="skeleton-row"/>)}</div> : loadError ? <div className="list-message">Unable to load personnel. <button type="button" onClick={()=>void refresh()}>Try again</button></div> : filteredFataPeople.length ? filteredFataPeople.map(p=><label className={"person-row "+(fataSelected.includes(p.id) ? "checked" : "")} key={p.id}><input type={fataMode === "single" ? "radio" : "checkbox"} name={fataMode === "single" ? "fata-single-cadet" : undefined} checked={fataSelected.includes(p.id)} onChange={()=>setFataSelected(ids=>fataMode === "single" ? [p.id] : ids.includes(p.id) ? ids.filter(id=>id!==p.id) : [...ids,p.id])}/><span className="unit-number">{p.unit}</span><span className="rank">{p.rank}</span><span className="person-name">{p.name}</span></label>) : <div className="list-message">No FATA cadets match your search.</div>}</div>
+              <div className="picker-footer"><Users size={13}/>{loading ? "Loading personnel…" : fataPeople.length+" FATA cadets in your unit"}<span>{fataIncludedPeople.length} included</span></div>
+            </div> : <div className="list-message">All {fataPeople.length} FATA cadets are included.</div>}
           </div>
         </section>
         <aside className="preview-column"><section className="panel preview-panel">
