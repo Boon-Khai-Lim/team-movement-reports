@@ -37,7 +37,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<'reports' | 'emart' | 'bookinout' | 'appointment' | 'reportsick' | 'sickupdate' | 'cadetlist' | 'fata-bookout' | 'fata-ration' | 'fata-movement' | 'fata-sick' | 'fata-sickupdate' | 'fata-appointment' | 'fata-emart'>('reports')
   const [fataGreeting, setFataGreeting] = useState('Good Evening Sirs, Ma’am, and Trainers,')
   const [fataTime, setFataTime] = useState('1817')
-  const [fataLocation, setFataLocation] = useState('KHATIB CAMP')
+
   const [fataMeal, setFataMeal] = useState('Breakfast')
   const [fataUnit, setFataUnit] = useState('24 SA HQ')
   const [fataMovementUnit, setFataMovementUnit] = useState('75th BTACC')
@@ -181,7 +181,6 @@ export default function Home() {
     : (fataMovementUnit.trim() || 'FATA')
   const fataSelectionVerb = fataMode === 'inclusion' ? 'have' : 'has'
   const fataSelectionDetails = fataMode !== 'entire' && fataSelectionNames ? `\n\n${fataSelectionNames}` : ''
-  const fataBookoutPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSelectionSubject} ${fataMode === 'single' ? 'has' : fataSelectionVerb} booked out of ${fataLocation || '[LOCATION]'} at ${fataTime || '[TIME]'}HRS.${fataSelectionDetails}\n\nThank you Sirs, Ma’am, and Trainers.`
   const fataRationPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataMovementUnit.trim() || 'FATA'} has scanned for our ${fataMeal} ration under ${fataUnit}.\n\nThank you Sirs, Ma’am, and Trainers.`
   const fataMovementPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataMode === 'single' ? `${fataSelectionSubject.toUpperCase()} HAS LEFT ${fataOrigin || '[ORIGIN]'} AND REACHED ${fataDestination || '[DESTINATION]'} AS AT ${fataTime || '[TIME]'}HR.` : `${fataSelectionSubject} ${fataSelectionVerb} left ${fataOrigin || '[ORIGIN]'} and reached ${fataDestination || '[DESTINATION]'} as at ${fataTime || '[TIME]'}HR.${fataSelectionDetails}`}\n\nThank you Sirs, Ma’am, and Trainers.`
   const fataSickPerson = fataIncludedPeople[0]
