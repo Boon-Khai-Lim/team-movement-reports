@@ -36,8 +36,6 @@ export default function Home() {
   const [workspaceSection, setWorkspaceSection] = useState<'faocc' | 'fata' | 'cadetlist'>('faocc')
   const [activeTab, setActiveTab] = useState<'reports' | 'emart' | 'bookinout' | 'appointment' | 'reportsick' | 'sickupdate' | 'cadetlist' | 'fata-bookout' | 'fata-ration' | 'fata-movement' | 'fata-sick'>('reports')
   const [fataGreeting, setFataGreeting] = useState('Good Evening Sirs, Ma’am, and Trainers,')
-  const [fataCount, setFataCount] = useState('6')
-  const [fataTotal, setFataTotal] = useState('6')
   const [fataTime, setFataTime] = useState('1817')
   const [fataLocation, setFataLocation] = useState('KHATIB CAMP')
   const [fataMeal, setFataMeal] = useState('Breakfast')
@@ -45,7 +43,6 @@ export default function Home() {
   const [fataMovementUnit, setFataMovementUnit] = useState('75th BTACC')
   const [fataOrigin, setFataOrigin] = useState('MUSLIM COOKHOUSE')
   const [fataDestination, setFataDestination] = useState('24SA')
-  const [fataCadet, setFataCadet] = useState('')
   const [fataSelected, setFataSelected] = useState<string[]>([])
   const [fataSearch, setFataSearch] = useState('')
   const [fataNric, setFataNric] = useState('')
@@ -174,7 +171,7 @@ export default function Home() {
   const fataRationPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSelected.length}/${fataPeople.length} cadets have scanned for our ${fataMeal} ration under ${fataUnit}.
 \nThank you Sirs, Ma’am, and Trainers.`
   const fataMovementPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataMovementUnit || '[UNIT]'} has left ${fataOrigin || '[ORIGIN]'} and reached ${fataDestination || '[DESTINATION]'} as at ${fataTime || '[TIME]'}HR.${fataSelectedPeople.length ? `\n\n${fataSelectedPeople.map(p => `${p.unit} ${p.rank} ${p.name}`).join('\n')}` : ''}\n\nThank you Sirs, Ma’am, and Trainers.`
-  const fataSickPerson = people.find(p => p.id === (fataSelected[0] || fataCadet))
+  const fataSickPerson = people.find(p => p.id === fataSelected[0])
   const fataSickName = fataSickPerson ? `${fataSickPerson.unit} ${fataSickPerson.rank} ${fataSickPerson.name}` : '[SYN ID] OCT [FULL NAME]'
   const fataSickPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSickName} is requesting permission to report sick outside due to ${fataSymptoms.trim() || '[ILLNESS]'}:\n\n1. ${fataSickName}\n\n2. ${fataNric.trim() || '[FULL NRIC]'}\n\n3. ${fataSymptoms.trim() || '[SYMPTOMS/REASON]'}\n\n4. ${fataAllergies.trim() || '[ALLERGY TO MEDS]'}\n\nThank you Sirs, Ma’am, and Trainers.`
   return <div className="app-shell">
