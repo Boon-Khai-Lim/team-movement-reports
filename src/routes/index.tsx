@@ -245,7 +245,7 @@ export default function Home() {
             <Field label="Punishments"><textarea rows={5} value={fataParadePunishments} onChange={e=>setFataParadePunishments(e.target.value)}/></Field>
           </div></section>
         <aside className="preview-column"><section className="panel preview-panel"><div className="preview-heading"><div><span className="eyebrow">YOUR MESSAGE</span><h2>FATA Parade State preview</h2></div><span className="preview-status generated"><span/>Live preview</span></div><pre className="generated-text">{fataParadePreview}</pre><div className="report-actions"><button className="btn primary" onClick={()=>void copy(fataParadePreview)}><Copy size={15}/>Copy report</button></div><div className="preview-bottom"><Shield size={14}/>Consistent reporting. Every movement.</div></section></aside>
-      </div> :{activeTab === "fata-ration" || activeTab === "fata-movement" || activeTab === "fata-sick" ? <div className="report-grid">
+      </div> : activeTab === "fata-ration" || activeTab === "fata-movement" || activeTab === "fata-sick" ? <div className="report-grid">
         <section className="panel form-panel">
           <div className="panel-heading"><span className="section-icon"><FileText size={19}/></span><div><h2>{activeTab === "fata-ration" ? "Ration Report" : activeTab === "fata-movement" ? "Movement Report" : "Reporting Sick"}</h2><p>Enter the details below to generate your FATA report.</p></div><span className="step-indicator">01 / 02</span></div>
           <div className="form-section">
