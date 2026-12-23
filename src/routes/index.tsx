@@ -185,7 +185,7 @@ export default function Home() {
   const orderedPeople = [...people].sort((a, b) => {
     const group = (unit: string) => {
       const value = unit.trim().toUpperCase()
-      if (/^M\\d/.test(value)) return 0
+      if (/^M\d/.test(value)) return 0
       if (/^FATA/.test(value)) return 1
       if (/^FA/.test(value)) return 2
       if (/^L/.test(value)) return 3
