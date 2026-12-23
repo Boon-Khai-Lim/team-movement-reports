@@ -438,3 +438,9 @@ input[type=radio],input[type=checkbox] { accent-color:var(--primary); }
 
 /* Give the Parade State date pair breathing room on mobile. */
 @media(max-width:720px) { .parade-entry-card .two-col { column-gap:14px; row-gap:12px; } }
+
+
+/* Keep the Parade State current-time button aligned with the CAA Time input. */
+.time-row { align-items:flex-end; margin-bottom:17px; }
+.time-row>.field { flex:1 1 0; min-width:0; margin-bottom:0; }
+.time-row>.btn { flex:0 0 auto; align-self:flex-end; height:39px; min-height:39px; }
