@@ -102,6 +102,7 @@ export default function Home() {
   const [appointmentDate, setAppointmentDate] = useState('')
   const [appointmentTime, setAppointmentTime] = useState('')
   const [paradeGreeting, setParadeGreeting] = useState('Good Afternoon Trainers,')
+  const paradeToday = (() => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') })()
   const [paradeDate, setParadeDate] = useState('2026-12-22')
   const [paradeTime, setParadeTime] = useState('13:57')
   const setParadeCurrentTime = () => { const now = new Date(); setParadeTime(`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`) }
@@ -115,7 +116,6 @@ export default function Home() {
     } catch { return defaults }
   })
   const paradeSections = ['Appointments','Overseas','Leaves','Reporting Sick','Statuses','MC','C+ Cases','Pending Appointments','Pending Overseas','Punishments','Confinements'] as const
-  const paradeToday = (() => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') })()
   const paradeLegacyDefaults: Record<string,string[]> = { 'Appointments':['L203 OCT WU JUN EN, JAYDEN\nTMUA\n070126'], 'Overseas':[], 'Leaves':[], 'Reporting Sick':[], 'Statuses':['FATA2 OCT AI BOXUAN\nPERMANENT EXCUSE CAMO CREAM','L204 OCT CAYDEN NG KEI CHUN\n84D EXCUSE CAMO CREAM\n131026-040127','FA101 OCT TAN YU QIAN\n1D LD\n221226-221226','FA208 OCT KHOO KAI EN, DONOVAN\n2D LD\n211226-221226','L302 OCT RICK ANG JIA LE\n2D LD\n211226-221226','L307 OCT HARISH S/O GANESEN\n2D LD\n211226-221226'], 'MC':['L305 OCT IAN LEE RAY MING\n3D MC\n201226-221226','FATA6 OCT ENG CERISE\n2D MC\n221226-231226'], 'C+ Cases':[], 'Pending Appointments':[], 'Pending Overseas':[], 'Punishments':['FATA2 OCT AI BOXUAN\nLATE FOR OFFICIAL DUTY\n+4-4\n241226, 271226'], 'Confinements':['L302 OCT RICK ANG JIA LE\nCARRYING G11 STAND UPSIDE DOWN - SAFETY BREACH\n1D CONFINEMENT\n271226-281226'] }
   type ParadeEntry = { cadet: string; description: string; startDate: string; endDate: string }
   const parseLegacyParadeEntry = (raw: string): ParadeEntry => {
