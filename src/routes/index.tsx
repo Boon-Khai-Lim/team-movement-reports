@@ -120,9 +120,9 @@ export default function Home() {
   const [paradeEntries, setParadeEntries] = useState<Record<string,ParadeEntry[]>>(() => { try { const saved=localStorage.getItem('faocc-parade-state-'+paradeToday); if(!saved) return paradeDefaults; const parsed=JSON.parse(saved) as Record<string,any[]>; const migrated:Record<string,any[]>={...parsed,Appointments:parsed.Appointments||parsed['Medical Appointments']||paradeDefaults.Appointments}; delete migrated['Medical Appointments']; return Object.fromEntries(Object.entries(paradeDefaults).map(([section,defaults])=>[section,(migrated[section]||defaults).map((entry:any)=>typeof entry==='string'?parseLegacyParadeEntry(entry):entry)])) } catch { return paradeDefaults } })
   const [paradeDrafts, setParadeDrafts] = useState<Record<string,ParadeEntry>>({})
   const fataParadeSections = ['Reporting Sick','Statuses','MC','Medical Appointments','Punishments'] as const
-  const [fataParadeGreeting, setFataParadeGreeting] = useState('Good Afternoon Sirs, Ma’am, and Trainers,')
-  const [fataParadeDate, setFataParadeDate] = useState('2026-12-23')
-  const [fataParadeStrength, setFataParadeStrength] = useState('5/6')
+  const [fataParadeGreeting, setFataParadeGreeting] = useState(() => { try { return JSON.parse(localStorage.getItem('fata-parade-header-'+paradeToday) || '{}').greeting || 'Good Afternoon Sirs, Ma’am, and Trainers,' } catch { return 'Good Afternoon Sirs, Ma’am, and Trainers,' } })
+  const [fataParadeDate, setFataParadeDate] = useState(() => { try { return JSON.parse(localStorage.getItem('fata-parade-header-'+paradeToday) || '{}').date || paradeToday } catch { return paradeToday } })
+  const [fataParadeStrength, setFataParadeStrength] = useState(() => { try { return JSON.parse(localStorage.getItem('fata-parade-header-'+paradeToday) || '{}').strength || '5/6' } catch { return '5/6' } })
   const emptyParadeDraft = ():ParadeEntry => ({cadet:'',description:'',startDate:'',endDate:''})
   const addParadeEntry = (section:string) => { const draft=paradeDrafts[section]||emptyParadeDraft(); if(!draft.cadet||!draft.description.trim()) return; setParadeEntries(current=>({...current,[section]:[...(current[section]||[]),draft]})); setParadeDrafts(current=>({...current,[section]:emptyParadeDraft()})) }
   const removeParadeEntry = (section:string,index:number) => setParadeEntries(current=>({...current,[section]:(current[section]||[]).filter((_,i)=>i!==index)}))
@@ -150,6 +150,7 @@ export default function Home() {
   useEffect(() => { if (!loading && !loadError) localStorage.setItem('faocc-cadet-roster', JSON.stringify(people)) }, [people, loading, loadError])
   useEffect(() => { localStorage.setItem('faocc-parade-state-'+paradeToday, JSON.stringify(paradeEntries)) }, [paradeEntries, paradeToday])
   useEffect(() => { localStorage.setItem('fata-parade-state-'+paradeToday, JSON.stringify(fataParadeEntries)) }, [fataParadeEntries, paradeToday])
+  useEffect(() => { localStorage.setItem('fata-parade-header-'+paradeToday, JSON.stringify({ greeting:fataParadeGreeting, date:fataParadeDate, strength:fataParadeStrength })) }, [fataParadeGreeting, fataParadeDate, fataParadeStrength, paradeToday])
   const orderedPeople = [...people].sort((a, b) => {
     const group = (unit: string) => {
       const value = unit.trim().toUpperCase()
