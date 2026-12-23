@@ -140,16 +140,35 @@ export default function Home() {
   })
   const paradeSections = ['Appointments','Overseas','Leaves','Reporting Sick','Statuses','MC','C+ Cases','Pending Appointments','Pending Overseas','Punishments','Confinements'] as const
   const paradeLegacyDefaults: Record<string,string[]> = { 'Appointments':['L203 OCT WU JUN EN, JAYDEN\nTMUA\n070126'], 'Overseas':[], 'Leaves':[], 'Reporting Sick':[], 'Statuses':['FATA2 OCT AI BOXUAN\nPERMANENT EXCUSE CAMO CREAM','L204 OCT CAYDEN NG KEI CHUN\n84D EXCUSE CAMO CREAM\n131026-040127','FA101 OCT TAN YU QIAN\n1D LD\n221226-221226','FA208 OCT KHOO KAI EN, DONOVAN\n2D LD\n211226-221226','L302 OCT RICK ANG JIA LE\n2D LD\n211226-221226','L307 OCT HARISH S/O GANESEN\n2D LD\n211226-221226'], 'MC':['L305 OCT IAN LEE RAY MING\n3D MC\n201226-221226','FATA6 OCT ENG CERISE\n2D MC\n221226-231226'], 'C+ Cases':[], 'Pending Appointments':[], 'Pending Overseas':[], 'Punishments':['FATA2 OCT AI BOXUAN\nLATE FOR OFFICIAL DUTY\n+4-4\n241226, 271226'], 'Confinements':['L302 OCT RICK ANG JIA LE\nCARRYING G11 STAND UPSIDE DOWN - SAFETY BREACH\n1D CONFINEMENT\n271226-281226'] }
-  type ParadeEntry = { cadet: string; description: string; startDate: string; endDate: string }
-  const parseLegacyParadeEntry = (raw: string): ParadeEntry => {
-    const parts=raw.split('\n'); const cadet=parts[0]||''; const rest=parts.slice(1)
-    const datePattern=/^(\d{6})(?:\s*[-–]\s*(\d{6}))?$/
-    let startDate='',endDate=''
-    const description=rest.filter(line=>{ const match=line.trim().match(datePattern); if(!match) return true; const convert=(v:string)=>'20'+v.slice(4,6)+'-'+v.slice(2,4)+'-'+v.slice(0,2); startDate=convert(match[1]); endDate=match[2]?convert(match[2]):''; return false }).join('\n')
-    return {cadet,description,startDate,endDate}
+  const loadParadeEntries = (stableKey:string, legacyPrefix:string, sections:readonly string[], excluded:Record<string,string[]>) => {
+    const empty = Object.fromEntries(sections.map(section=>[section,[] as ParadeEntry[]])) as Record<string,ParadeEntry[]>
+    try {
+      const legacyKeys = Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter((key):key is string=>!!key && key.startsWith(legacyPrefix))
+      const sources = [localStorage.getItem(stableKey),...legacyKeys.map(key=>localStorage.getItem(key))].filter((value):value is string=>!!value)
+      const merged = {...empty}
+      const excludedEntries = Object.fromEntries(Object.entries(excluded).map(([section,items])=>[section,items.map(parseLegacyParadeEntry)])) as Record<string,ParadeEntry[]>
+      for (const source of sources) {
+        try {
+          const parsed = JSON.parse(source) as Record<string,any[]>
+          for (const section of sections) {
+            const alias = section === 'Appointments' ? 'Medical Appointments' : section
+            const entries = parsed[section] || parsed[alias] || []
+            for (const raw of entries) {
+              const entry = typeof raw === 'string' ? parseLegacyParadeEntry(raw) : raw as ParadeEntry
+              if (!entry || !entry.cadet || !entry.description) continue
+              if ((excludedEntries[section]||[]).some(seed=>seed.cadet===entry.cadet && seed.description===entry.description && seed.startDate===entry.startDate && seed.endDate===entry.endDate)) continue
+              const fingerprint = [entry.cadet,entry.description,entry.startDate,entry.endDate].join('|')
+              if (!merged[section].some(item=>[item.cadet,item.description,item.startDate,item.endDate].join('|')===fingerprint)) merged[section].push(entry)
+            }
+          }
+        } catch { /* Skip malformed saved days while recovering valid records. */ }
+      }
+      localStorage.setItem(stableKey,JSON.stringify(merged))
+      legacyKeys.forEach(key=>localStorage.removeItem(key))
+      return merged
+    } catch { return empty }
   }
-  const paradeDefaults: Record<string,ParadeEntry[]> = Object.fromEntries(Object.entries(paradeLegacyDefaults).map(([section,entries]:any)=>[section,(entries as string[]).map(parseLegacyParadeEntry)]))
-  const [paradeEntries, setParadeEntries] = useState<Record<string,ParadeEntry[]>>(() => { try { const saved=localStorage.getItem('faocc-parade-state-'+paradeToday); if(!saved) return paradeDefaults; const parsed=JSON.parse(saved) as Record<string,any[]>; const migrated:Record<string,any[]>={...parsed,Appointments:parsed.Appointments||parsed['Medical Appointments']||paradeDefaults.Appointments}; delete migrated['Medical Appointments']; return Object.fromEntries(Object.entries(paradeDefaults).map(([section,defaults])=>[section,(migrated[section]||defaults).map((entry:any)=>typeof entry==='string'?parseLegacyParadeEntry(entry):entry)])) } catch { return paradeDefaults } })
+  const [paradeEntries, setParadeEntries] = useState<Record<string,ParadeEntry[]>>(() => loadParadeEntries('faocc-parade-state','faocc-parade-state-',paradeSections,paradeLegacyDefaults))
   const [paradeDrafts, setParadeDrafts] = useState<Record<string,ParadeEntry>>({})
   const fataParadeSections = ['Reporting Sick','Statuses','MC','Medical Appointments','Punishments'] as const
   const [fataParadeGreeting, setFataParadeGreeting] = useState(() => { try { return JSON.parse(localStorage.getItem('fata-parade-header-'+paradeToday) || '{}').greeting || 'Good Afternoon Sirs, Ma’am, and Trainers,' } catch { return 'Good Afternoon Sirs, Ma’am, and Trainers,' } })
@@ -161,8 +180,8 @@ export default function Home() {
   const removeParadeEntry = (section:string,index:number) => setParadeEntries(current=>({...current,[section]:(current[section]||[]).filter((_,i)=>i!==index)}))
   const formatParadeDate = (value:string) => value ? value.slice(8,10)+value.slice(5,7)+value.slice(2,4) : ''
   const formatParadeEntry = (entry:ParadeEntry) => [entry.cadet,entry.description,entry.startDate&&entry.endDate?formatParadeDate(entry.startDate)+'-'+formatParadeDate(entry.endDate):entry.startDate?formatParadeDate(entry.startDate):''].filter(Boolean).join('\n')
-  const fataParadeDefaults: Record<string,ParadeEntry[]> = { 'Reporting Sick': [], 'Statuses': [], 'MC': [parseLegacyParadeEntry('FATA6 OCT ENG CERISE\n2D MC\n231226-241226')], 'Medical Appointments': [], 'Punishments': [parseLegacyParadeEntry('FATA2 OCT AI BOXUAN\nLATE FOR OFFICIAL DUTY\n+4-4\n241226, 271226')] }
-  const [fataParadeEntries, setFataParadeEntries] = useState<Record<string,ParadeEntry[]>>(() => { try { const saved=localStorage.getItem('fata-parade-state-'+paradeToday); if(!saved) return fataParadeDefaults; const parsed=JSON.parse(saved) as Record<string,any[]>; return Object.fromEntries(Object.entries(fataParadeDefaults).map(([section,defaults])=>[section,(parsed[section]||defaults).map((entry:any)=>typeof entry==='string'?parseLegacyParadeEntry(entry):entry)])) } catch { return fataParadeDefaults } })
+  const fataParadeLegacyDefaults: Record<string,string[]> = { 'Reporting Sick': [], 'Statuses': [], 'MC': ['FATA6 OCT ENG CERISE\n2D MC\n231226-241226'], 'Medical Appointments': [], 'Punishments': ['FATA2 OCT AI BOXUAN\nLATE FOR OFFICIAL DUTY\n+4-4\n241226, 271226'] }
+  const [fataParadeEntries, setFataParadeEntries] = useState<Record<string,ParadeEntry[]>>(() => loadParadeEntries('fata-parade-state','fata-parade-state-',fataParadeSections,fataParadeLegacyDefaults))
   const [fataParadeDrafts, setFataParadeDrafts] = useState<Record<string,ParadeEntry>>({})
   const addFataParadeEntry = (section:string) => { const draft=fataParadeDrafts[section]||emptyParadeDraft(); if(!draft.cadet||!draft.description.trim()) return; setFataParadeEntries(current=>({...current,[section]:[...(current[section]||[]),draft]})); setFataParadeDrafts(current=>({...current,[section]:emptyParadeDraft()})) }
   const removeFataParadeEntry = (section:string,index:number) => setFataParadeEntries(current=>({...current,[section]:(current[section]||[]).filter((_,i)=>i!==index)}))
