@@ -27,8 +27,6 @@ const parseLegacyParadeEntry = (raw: string): ParadeEntry => {
   const description=rest.filter(line=>{ const match=line.trim().match(datePattern); if(!match) return true; const convert=(v:string)=>'20'+v.slice(4,6)+'-'+v.slice(2,4)+'-'+v.slice(0,2); startDate=convert(match[1]); endDate=match[2]?convert(match[2]):''; return false }).join('\n')
   return {cadet,description,startDate,endDate}
 }
-const isParadeEntryActiveOnDate = (entry: ParadeEntry, date: string) =>
-  (!entry.startDate || entry.startDate <= date) && (!entry.endDate || entry.endDate >= date)
 const localDateValue = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
 const localTimeValue = (d = new Date()) => `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`
 const timePeriod = (v?: string) => { const digits=(v || localTimeValue()).replace(/[^0-9]/g,''); const hour=Number(digits.length>=2?digits.slice(0,2):'0'); return hour<12?'Morning':hour<18?'Afternoon':'Evening' }
