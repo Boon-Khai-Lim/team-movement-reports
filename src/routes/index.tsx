@@ -310,7 +310,8 @@ export default function Home() {
           </> : <>
             <div className="form-section">
              <div className="section-label"><span>01</span>Report details</div>
-             <Field label="Greeting"><input value={paradeGreeting} onChange={e=>setParadeGreeting(e.target.value)}/></Field>
+             <Field label="Report template"><div className="input-icon template-select"><select value={paradeGreeting.startsWith("Good Morning") ? "Morning" : paradeGreeting.startsWith("Good Afternoon") ? "Afternoon" : "Evening"} onChange={e=>setParadeGreeting("Good "+e.target.value+" Trainers,")}><option value="Morning">Morning Report</option><option value="Afternoon">Afternoon Report</option><option value="Evening">Evening Report</option></select></div></Field>
+              <Field label="Greeting"><input value={paradeGreeting} onChange={e=>setParadeGreeting(e.target.value)}/></Field>
              <div className="two-col">
                <Field label="CAA Date"><input type="date" value={paradeDate} onChange={e=>setParadeDate(e.target.value)}/></Field>
                <div className="time-row">
