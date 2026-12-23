@@ -101,14 +101,6 @@ export default function Home() {
   const [appointmentLocation, setAppointmentLocation] = useState('')
   const [appointmentDate, setAppointmentDate] = useState('')
   const [appointmentTime, setAppointmentTime] = useState('')
-  const [fataParadeGreeting, setFataParadeGreeting] = useState('Good Morning Sirs, Ma’am, and Trainers,')
-  const [fataParadeDate, setFataParadeDate] = useState('231226')
-  const [fataParadeTotal, setFataParadeTotal] = useState('5/6')
-  const [fataParadeSick, setFataParadeSick] = useState('NIL')
-  const [fataParadeStatuses, setFataParadeStatuses] = useState('NIL')
-  const [fataParadeMC, setFataParadeMC] = useState('FATA6 OCT ENG CERISE\n2D MC\n221226-231226')
-  const [fataParadeMedical, setFataParadeMedical] = useState('NIL')
-  const [fataParadePunishments, setFataParadePunishments] = useState('FATA2 OCT AI BOXUAN\nLATE FOR OFFICIAL DUTY\n+4-4\n241226, 271226')
   const [paradeGreeting, setParadeGreeting] = useState('Good Afternoon Trainers,')
   const [paradeCaa, setParadeCaa] = useState('221226 1357HRS')
   const [paradeTotal, setParadeTotal] = useState('48/50')
@@ -226,7 +218,6 @@ export default function Home() {
   const fataSickPerson = fataIncludedPeople[0]
   const fataSickName = fataSickPerson ? `${fataSickPerson.unit} ${fataSickPerson.rank} ${fataSickPerson.name}` : '[SYN ID] OCT [FULL NAME]'
   const fataSickPreview = `${fataGreeting.trim() || '[GREETING]'}\n\n${fataSickName} is requesting permission to report sick due to ${fataSymptoms.trim().toUpperCase() || '[SYMPTOMS]'}:\n\n1. ${fataSickName}\n2. ${fataNric.trim() || '[NRIC]'}\n3. ${fataSymptoms.trim().toUpperCase() || '[SYMPTOMS]'}\n4. ${fataAllergies.trim().toUpperCase() || 'NIL'}\n\nThank you Sirs, Ma’am, and Trainers.`
-  const fataParadePreview = `${fataParadeGreeting.trim() || '[GREETING]'}\n\nPARADE STATE\nDate: ${fataParadeDate || '[DDMMYY]'}\nTotal Strength: ${fataParadeTotal || '[PRESENT/TOTAL]'}\n\nREPORTING SICK\n${fataParadeSick.trim() || 'NIL'}\n\nSTATUSES\n${fataParadeStatuses.trim() || 'NIL'}\n\nMC\n${fataParadeMC.trim() || 'NIL'}\n\nMEDICAL APPOINTMENTS\n${fataParadeMedical.trim() || 'NIL'}\n\nPUNISHMENTS\n${fataParadePunishments.trim() || 'NIL'}\n\nThank you Sirs, Ma’am, and Trainers.`
   const paradeStatePreview = `${paradeGreeting.trim() || '[GREETING]'}\n\n*PARADE STATE*\nCAA: ${paradeCaa || '[DDMMYY HHMMHRS]'}\nTotal Strength: ${paradeTotal || '[PRESENT/TOTAL]'}\nFA Strength: ${paradeFA || '[PRESENT/TOTAL]'}\nLIAISON Strength: ${paradeLiaison || '[PRESENT/TOTAL]'}\nFATA Strength: ${paradeFATA || '[PRESENT/TOTAL]'}\nMORTAR Strength: ${paradeMortar || '[PRESENT/TOTAL]'}\nAttached Strength (if any): ${paradeAttached || '00/00'}\n\n*APPOINTMENTS*\n${(paradeEntries['Appointments']||[]).map(formatParadeEntry).join('\n\n') || 'NIL'}\n\n*OVERSEAS*\n${(paradeEntries['Overseas']||[]).map(formatParadeEntry).join('\n\n') || 'NIL'}\n\n*LEAVES*\n${(paradeEntries['Leaves']||[]).map(formatParadeEntry).join('\n\n') || 'NIL'}\n\n*REPORTING SICK*\n${(paradeEntries['Reporting Sick']||[]).map(formatParadeEntry).join('\n\n') || 'NIL'}\n\n*STATUSES*\n${(paradeEntries['Statuses']||[]).map(formatParadeEntry).join('\n\n') || 'NIL'}\n\n*MC*\n${(paradeEntries['MC']||[]).map(formatParadeEntry).join('\n\n') || 'NIL'}\n\n*C+ CASES*\n${(paradeEntries['C+ Cases']||[]).map(formatParadeEntry).join('\n\n') || 'NIL'}\n\n*PENDING APPOINTMENTS*\n${(paradeEntries['Pending Appointments']||[]).map(formatParadeEntry).join('\n\n') || 'NIL'}\n\n*PENDING OVERSEAS*\n${(paradeEntries['Pending Overseas']||[]).map(formatParadeEntry).join('\n\n') || 'NIL'}\n\n*PUNISHMENTS*\n${(paradeEntries['Punishments']||[]).map(formatParadeEntry).join('\n\n') || 'NIL'}\n\n*CONFINEMENTS*\n${(paradeEntries['Confinements']||[]).map(formatParadeEntry).join('\n\n') || 'NIL'}\n\nThank you Trainers.`
   return <div className="app-shell">
     <header className="app-header"><div className="header-inner"><a className="brand" href="/team-movement-reports/"><span className="brand-icon"><Shield size={23} strokeWidth={1.8}/></span><span>86th FAOCC<small>REPORT GENERATOR</small></span></a><div className="header-right"><span className="unit-chip"><span/>Unit workspace</span><div className="avatar">86</div></div></div></header>
