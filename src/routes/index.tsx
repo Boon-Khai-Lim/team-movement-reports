@@ -174,7 +174,7 @@ export default function Home() {
   const orderedPeople = [...people].sort((a, b) => {
     const group = (unit: string) => {
       const value = unit.trim().toUpperCase()
-      if (/^MTR/.test(value)) return 0
+      if (/^M\\d/.test(value)) return 0
       if (/^FATA/.test(value)) return 1
       if (/^FA/.test(value)) return 2
       if (/^L/.test(value)) return 3
@@ -191,7 +191,7 @@ export default function Home() {
   const fataPickerNeeded = fataMode !== 'entire'
   const filteredFataPeople = fataPeople.filter(p => `${p.unit} ${p.rank} ${p.name}`.toLowerCase().includes(fataSearch.toLowerCase()))
   const needsSelection = mode === 'single' || mode === 'inclusion' || mode === 'exclusion' || mode === 'platoon1Except' || mode === 'platoon2Except'
-  const selectedPeople = people.filter(p => selected.includes(p.id))
+  const selectedPeople = orderedPeople.filter(p => selected.includes(p.id))
   const exceptPlatoon = mode === 'platoon1Except' ? 1 : mode === 'platoon2Except' ? 2 : null
   const platoonPeople = exceptPlatoon !== null ? people.filter(p => p.platoon === exceptPlatoon) : []
   const selectedExceptions = selectedPeople.filter(p => exceptPlatoon !== null && p.platoon === exceptPlatoon)
