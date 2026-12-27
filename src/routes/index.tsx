@@ -212,10 +212,10 @@ export default function Home() {
   const orderedPeople = [...people].sort((a, b) => {
     const group = (unit: string) => {
       const value = unit.trim().toUpperCase()
-      if (/^M\d/.test(value)) return 0
-      if (/^FATA/.test(value)) return 1
-      if (/^FA/.test(value)) return 2
-      if (/^L/.test(value)) return 3
+      if (/^FA\d/.test(value)) return 0
+      if (/^L/.test(value)) return 1
+      if (/^FATA/.test(value)) return 2
+      if (/^M/.test(value)) return 3
       return 4
     }
     const groupDifference = group(a.unit) - group(b.unit)
@@ -375,7 +375,7 @@ export default function Home() {
           <div className="cadet-form-grid"><Field label="Cadet ID"><input required value={cadetUnit} onChange={e=>setCadetUnit(e.target.value.toUpperCase())} placeholder="e.g. FA109"/></Field><Field label="Rank"><select value={cadetRank} onChange={e=>setCadetRank(e.target.value)}><option>OCT</option><option>LTA</option><option>2LT</option><option> CPT</option></select></Field><Field label="Name"><input required value={cadetName} onChange={e=>setCadetName(e.target.value)} placeholder="Full name"/></Field><Field label="Platoon"><select value={cadetPlatoon} onChange={e=>setCadetPlatoon(e.target.value)}><option value="1">Platoon 1</option><option value="2">Platoon 2</option></select></Field></div>
           <div className="cadet-form-actions"><button className="btn primary" type="submit">{editingCadet?'Save changes':'Add cadet'}</button>{editingCadet && <button type="button" className="btn" onClick={()=>{setEditingCadet('');setCadetUnit('');setCadetName('');}}>Cancel</button>}</div>
         </form>
-        <div className="table-scroll"><table><thead><tr><th>CADET ID</th><th>RANK</th><th>NAME</th><th>PLATOON</th><th>ACTIONS</th></tr></thead><tbody>{people.filter(p=>(p.unit+' '+p.rank+' '+p.name).toLowerCase().includes(cadetSearch.toLowerCase())).sort((a,b)=>a.unit.localeCompare(b.unit,undefined,{numeric:true})).map(p=><tr key={p.id}><td><span className="unit-number">{p.unit}</span></td><td>{p.rank}</td><td className="roster-name">{p.name}</td><td><span className="platoon-badge">{p.platoon}</span></td><td><div className="row-actions"><button type="button" title="Edit cadet" aria-label={'Edit '+p.name} onClick={()=>{setEditingCadet(p.id);setCadetUnit(p.unit);setCadetRank(p.rank);setCadetName(p.name);setCadetPlatoon(String(p.platoon));}}>Edit</button><button type="button" title="Remove cadet" aria-label={'Remove '+p.name} onClick={()=>{if(window.confirm('Remove '+p.name+' from the cadet list?')){setPeople(ps=>ps.filter(x=>x.id!==p.id));if(editingCadet===p.id)setEditingCadet('');}}}>Remove</button></div></td></tr>)}</tbody></table></div>
+        <div className="table-scroll"><table><thead><tr><th>CADET ID</th><th>RANK</th><th>NAME</th><th>PLATOON</th><th>ACTIONS</th></tr></thead><tbody>{orderedPeople.filter(p=>(p.unit+' '+p.rank+' '+p.name).toLowerCase().includes(cadetSearch.toLowerCase())).map(p=><tr key={p.id}><td><span className="unit-number">{p.unit}</span></td><td>{p.rank}</td><td className="roster-name">{p.name}</td><td><span className="platoon-badge">{p.platoon}</span></td><td><div className="row-actions"><button type="button" title="Edit cadet" aria-label={'Edit '+p.name} onClick={()=>{setEditingCadet(p.id);setCadetUnit(p.unit);setCadetRank(p.rank);setCadetName(p.name);setCadetPlatoon(String(p.platoon));}}>Edit</button><button type="button" title="Remove cadet" aria-label={'Remove '+p.name} onClick={()=>{if(window.confirm('Remove '+p.name+' from the cadet list?')){setPeople(ps=>ps.filter(x=>x.id!==p.id));if(editingCadet===p.id)setEditingCadet('');}}}>Remove</button></div></td></tr>)}</tbody></table></div>
         <div className="table-footer">Showing {people.filter(p=>(p.unit+' '+p.rank+' '+p.name).toLowerCase().includes(cadetSearch.toLowerCase())).length} of {people.length} cadets. Updates are reflected across all report selectors.</div>
       </section> : activeTab === "reportsick" ? <div className="report-grid">
         <section className="panel form-panel">
